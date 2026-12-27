@@ -1,0 +1,49 @@
+# Which AI does the thinking. Change `use` to any profile below, or add your own.
+# Keys are never written here: api_key_env is the NAME of the environment variable that holds one.
+
+use: copilot
+
+# Optional: a different profile for one step (triage, write or check).
+# steps:
+#   check: openai
+
+max_calls: 40            # stop after this many AI calls in one day
+
+profiles:
+  # --- command-line tools: the prompt goes in on standard input, the answer comes out ---
+  copilot:               # GitHub Copilot CLI
+    type: command
+    command: [copilot, -s, --no-ask-user, --no-custom-instructions, --disable-builtin-mcps, --available-tools=none]
+  claude-code:
+    type: command
+    command: [claude, -p, --tools, "", --strict-mcp-config, --safe-mode, --no-session-persistence]
+  codex:
+    type: command
+    command: [codex, exec, --ephemeral, --skip-git-repo-check, "-"]
+
+  # --- anything that speaks the OpenAI chat format ---
+  openai:
+    type: openai
+    base_url: https://api.openai.com/v1
+    model: gpt-6-luna
+    api_key_env: LLM_API_KEY
+  gemini:
+    type: openai
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    model: gemini-3.8-flash
+    api_key_env: LLM_API_KEY
+  ollama:                # a model on your own computer, no key
+    type: openai
+    base_url: http://localhost:11434/v1
+    model: gemma4        # any model you have pulled
+  custom:                # OpenRouter, DeepSeek, Groq, LM Studio, vLLM, ...
+    type: openai
+    base_url: https://example.com/v1
+    model: your-model
+    api_key_env: LLM_API_KEY
+
+  # --- Claude API ---
+  anthropic:
+    type: anthropic
+    model: claude-haiku-5-5
+    api_key_env: LLM_API_KEY

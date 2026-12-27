@@ -1,0 +1,64 @@
+# Only sources with `terms: cleared` and `active: true` are read.
+# terms: cleared   you (or the design) read the terms and they allow a short summary with a link
+#        unchecked nobody has read them yet, so the source is never used
+# Vietnamese press (.vn) is refused, because a public personal site needs a licence to carry it.
+# topics is optional: leave it out and a source can serve every topic.
+
+sources:
+  - id: globalvoices
+    name: Global Voices
+    feed: https://globalvoices.org/feed/
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-27
+    active: true
+
+  - id: globalvoices-tech
+    name: Global Voices
+    feed: https://globalvoices.org/-/topics/technology/feed/
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-27
+    active: true
+
+  - id: globalvoices-environment
+    name: Global Voices
+    feed: https://globalvoices.org/-/topics/environment/feed/
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-27
+    active: true
+
+  - id: sciencedaily-tech
+    name: ScienceDaily
+    feed: https://www.sciencedaily.com/rss/top/technology.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-27
+    active: true
+
+  - id: sciencedaily-environment
+    name: ScienceDaily
+    feed: https://www.sciencedaily.com/rss/top/environment.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-27
+    active: true
+
+  - id: nasa
+    name: NASA
+    feed: https://www.nasa.gov/news-release/feed/
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-27
+    active: true
+
+  - id: arxiv-ai
+    name: arXiv
+    feed: https://rss.arxiv.org/rss/cs.AI
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-27
+    max_items: 15
+    topics: [ ai ]
+    active: true
