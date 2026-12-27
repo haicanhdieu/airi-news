@@ -1,0 +1,22 @@
+{
+  "name": "airi-news",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Collects world news every morning, picks what matches your topics, writes it in your language and opens a pull request.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "news": "node src/cli.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "fast-xml-parser": "^5.12.2",
+    "yaml": "^2.9.1"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}

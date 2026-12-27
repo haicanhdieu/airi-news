@@ -1,0 +1,37 @@
+# SAMPLE TOPICS. Replace them with yours. This file is public if the repository is.
+# The order is the priority: topics higher up win when space is short.
+
+reader: "" # optional, one line about what you care about, for example "I build software and follow climate policy"
+
+topics:
+  - id: ai
+    name: { vi: "AI và công nghệ", en: "AI and technology" }
+    about: "AI law, products and research that affect people who build software"
+    include: [ AI, LLM, robot, chip ]
+    exclude: [ sponsored ]
+    max_stories: 3
+    active: true
+
+  - id: climate
+    name: { vi: "Khí hậu và năng lượng", en: "Climate and energy" }
+    about: "Clean energy, extreme weather, climate policy"
+    include: [ hydrogen, solar, wind, carbon ]
+    exclude: []
+    max_stories: 3
+    active: true
+
+  - id: science
+    name: { vi: "Khoa học", en: "Science" }
+    about: "New findings, space, materials"
+    include: []
+    exclude: []
+    max_stories: 3
+    active: true
+
+  - id: society
+    name: { vi: "Xã hội thế giới", en: "World society" }
+    about: "How people live, rights, language and culture around the world"
+    include: []
+    exclude: []
+    max_stories: 2
+    active: true

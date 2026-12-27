@@ -1,0 +1,76 @@
+name: Morning news
+
+on:
+  schedule:
+    # GitHub can start a run late or drop it, so it wakes twice an hour and stops when there is nothing to do.
+    - cron: "17,47 3-7 * * *"
+      timezone: "Asia/Ho_Chi_Minh"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: How many hours back to look
+        default: "36"
+
+concurrency: morning-news
+
+permissions: {}
+
+jobs:
+  # Reads feeds and talks to the AI. It can't change the repository.
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      copilot-requests: write
+    outputs:
+      due: ${{ steps.due.outputs.due }}
+      date: ${{ steps.due.outputs.date }}
+      dir: ${{ steps.due.outputs.dir }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - id: due
+        run: npm run news -- due
+      - name: Collect, choose, write and check
+        if: steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}   # only for a profile that needs a key
+          GITHUB_TOKEN: ${{ github.token }}         # only for the copilot profile
+          HOURS: ${{ inputs.hours || '36' }}
+        run: |
+          if grep -qE '^use: *copilot' config/llm.yml; then npm install -g @github/copilot; fi
+          npm run news -- run --hours "$HOURS"
+      - uses: actions/upload-artifact@v7
+        if: steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
+        with:
+          name: edition
+          path: ${{ steps.due.outputs.dir }}
+          if-no-files-found: error
+          retention-days: 3
+
+  # Opens the pull request. It never sees feed text or the AI key.
+  publish:
+    needs: make
+    if: needs.make.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write      # only to start the site build after a merge by the script
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: edition
+          path: ${{ needs.make.outputs.dir }}
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE: ${{ needs.make.outputs.date }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm run news -- pr --date "$DATE"
