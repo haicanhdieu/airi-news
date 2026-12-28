@@ -9,7 +9,7 @@ import { plain, text } from './text.mjs';
 export { plain };
 
 const MAX_BYTES = 3_000_000;
-export const WHOLE = 1200; // with fewer characters than this, it isn't a whole article
+export const WHOLE = 500; // with fewer characters than this, it isn't a whole article. Some press releases are this short
 const SUMMARY = 2500; // the longest feed description the AI gets when a source gives only that
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#', processEntities: true, htmlEntities: true, isArray: (n) => ['item', 'entry', 'link'].includes(n) });
 const arr = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);

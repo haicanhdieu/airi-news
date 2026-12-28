@@ -7,7 +7,7 @@ For each story write, in {{language}}:
 - "headline": what happened, in your own words, at most 90 characters.
 - "summary": two or three sentences for the front page, at most {{max_words}} words.
 - "body": the main content of the article, as a list of paragraphs. This is the part the reader came for.
-  - When "whole_article" is true for one of the story's sources: 4 to 7 paragraphs, about {{body_words}} words in all. Cover what happened or what the article argues, how it works or how it was done, the key figures and names, what the people involved say, and the limits, risks or open questions the article gives. Follow the article's own weight: give most room to what it treats as most important. Explain a technical term in a few words the first time.
+  - When "whole_article" is true for one of the story's sources: 4 to 7 paragraphs, about {{body_words}} words in all. A short press release needs fewer. Cover what happened or what the article argues, how it works or how it was done, the key figures and names, what the people involved say, and the limits, risks or open questions the article gives. Follow the article's own weight: give most room to what it treats as most important. Explain a technical term in a few words the first time.
   - When there is only a summary: 1 or 2 paragraphs that tell all of it, at most {{short_words}} words. Do not stretch it, and do not say what the full article might hold.
 - "highlight": the one fact most worth remembering, as a single sentence that makes sense when read alone, at most 25 words.
 - "why": one or two sentences on why it matters to the reader, at most 40 words. Use only what the sources support.
@@ -20,6 +20,7 @@ Rules:
 - If a source hedges ("may", "suggests", "claims"), keep the hedge.
 - {{tone}}
 - {{names}}
+- For a quotation inside a text, use “ and ”. A straight " there breaks the JSON.
 - Write numbers as digits, the way {{language}} writes them.
 {{fixes}}
 Answer with JSON only, in exactly this form, with one entry per story and the same ids:

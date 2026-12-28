@@ -39,6 +39,8 @@ test('refuses feeds that are private, not https or Vietnamese', () => {
 
 test('finds the JSON in a chatty answer', () => {
   assert.deepEqual(parseJson('<think>{no}</think>Sure!\n```json\n{"a":1}\n```'), { a: 1 });
+  assert.deepEqual(parseJson('{"body":["Nhóm gọi đó là "proof by AI", và nói:\n "chưa ai hiểu".","Hai"],"why":"x"}'), { body: ['Nhóm gọi đó là "proof by AI", và nói:\n "chưa ai hiểu".', 'Hai'], why: 'x' });
+  assert.deepEqual(parseJson('{"a":{"b":1}}\n{"a":{"b":1}}'), { a: { b: 1 } });
   assert.throws(() => parseJson('no'), /no JSON/); assert.throws(() => parseJson('{"a":}'), /not valid JSON/);
 });
 
@@ -118,10 +120,11 @@ test('fills a thin day past the topic limits, but not past a source’s limit', 
 });
 
 test('sends back a body that is too short for a whole article', () => {
-  const s = { id: '1', sources: [{ id: 'i', title: 'T', excerpt: 'E', text: 'Long', whole: true }] }, cfg = { root: REPO, site: { tone: 'neutral' } };
+  const s = { id: '1', sources: [{ id: 'i', title: 'T', excerpt: 'E', text: 'long '.repeat(900), whole: true }] }, cfg = { root: REPO, site: { tone: 'neutral' } };
   const answer = (n, body = [Array(n).fill('từ').join(' ')]) => ({ stories: [{ id: '1', headline: 'h', summary: 's', highlight: 'h', why: 'w', body, disagree: [] }] });
   const t = writeTask(cfg, 'vi', [s], 1);
   assert.throws(() => t.validate(answer(30)), /only 30 words/); assert.throws(() => t.validate(answer(900)), /900 words/); assert.throws(() => t.validate(answer(0, undefined)), /list of paragraphs/); assert.throws(() => t.validate(answer(0, ['<b>x</b>'])), /no HTML/);
   assert.equal(t.validate(answer(300))[0].body.length, 1);
+  assert.equal(writeTask(cfg, 'vi', [{ ...s, sources: [{ ...s.sources[0], text: 'a '.repeat(100) }] }], 1).validate(answer(60))[0].body.length, 1);
   assert.equal(writeTask(cfg, 'vi', [{ ...s, sources: [{ ...s.sources[0], whole: false }] }], 1).validate(answer(30))[0].body.length, 1);
 });

@@ -7,11 +7,34 @@ const SYSTEM = 'You are a careful news editor. Follow the task exactly and answe
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 class Retry extends Error { constructor(m, after) { super(m); this.after = after; } }
 
+/** An answer that never fitted the form, though the AI itself works. */
+export class Unusable extends Error {}
+
+/** Models often leave a quotation mark or a line break unescaped inside a long text. A mark ends a text only when JSON goes on after it. */
+function mend(t) {
+  let out = '', inside = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (!inside) { out += c; if (c === '"') inside = true; continue; }
+    if (c === '\\') { out += c + (t[++i] ?? ''); continue; }
+    if (c === '\n') { out += '\\n'; continue; }
+    if (c === '\r' || c === '\t') { out += ' '; continue; }
+    if (c !== '"') { out += c; continue; }
+    if (/^\s*(?:[\]}:]|,\s*["{[]|$)/.test(t.slice(i + 1, i + 200))) { out += c; inside = false; } else out += '\\"';
+  }
+  return out;
+}
+
 export function parseJson(s) {
   const t = String(s).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
   const a = t.indexOf('{'), b = t.lastIndexOf('}');
   if (a < 0 || b < a) throw new Error('the answer holds no JSON object');
-  try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { throw new Error('the answer is not valid JSON: ' + e.message); }
+  const json = t.slice(a, b + 1);
+  try { return JSON.parse(json); } catch (e) {
+    // Some tools print the answer twice. The first whole object counts.
+    for (let i = json.indexOf('}\n'); i > 0; i = json.indexOf('}\n', i + 1)) { try { return JSON.parse(json.slice(0, i + 1)); } catch { /* not the end of it yet */ } }
+    try { return JSON.parse(mend(json)); } catch { /* the first message is the useful one */ } throw new Error('the answer is not valid JSON: ' + e.message);
+  }
 }
 
 function key(p) {
@@ -81,7 +104,7 @@ export async function askModel(profile, prompt, validate, { count, wait = 2000 }
     }
     count.tokens(r);
     try { return validate(parseJson(r.text)); } catch (e) {
-      if (attempt >= 3) throw new Error(`${profile.name} gave no usable answer after ${attempt} tries: ${e.message}`);
+      if (attempt >= 3) throw new Unusable(`${profile.name} gave no usable answer after ${attempt} tries: ${e.message}`);
       problems = `\n\nYour last answer could not be used: ${e.message}\nAnswer again with the JSON object only.`;
     }
   }

@@ -143,3 +143,15 @@ test('sync takes in the merged day and keeps other work', async () => {
   fs.writeFileSync(path.join(root, 'x'), 'x'); sh(root, 'git', 'add', 'x'); sh(root, 'git', 'commit', '-qm', 'local'); fs.writeFileSync(path.join(other, 'y'), 'y'); sh(other, 'git', 'add', '.'); sh(other, 'git', 'commit', '-qm', 'y'); sh(other, 'git', 'push', '-q', 'origin', 'main');
   assert.match((await cli(root, ['sync'])).out, /was not updated/);
 });
+
+test('one story that never gets a usable answer costs only that story', async () => {
+  const f = await feeds(), names = [], ai = await serve(async (q, r) => {
+    const p = JSON.parse(await body(q)).messages[1].content, a = fakeAi(p, { mistake: false }), writing = p.includes('You write a morning news page');
+    if (writing) names.push(a.stories.length);
+    r.end(JSON.stringify({ choices: [{ message: { content: writing && p.includes('Comet nucleus') ? '{"stories": oops}' : JSON.stringify(a) } }] }));
+  });
+  const root = project({ a: f.url + '/a', b: f.url + '/b' }, { llm: { type: 'openai', base_url: ai.url, model: 'm' }, site: { min_stories: 2 } });
+  const { code, out } = await cli(root, ['run', '--date', DATE]);
+  assert.equal(code, 0, out); assert.deepEqual(names.sort(), [1, 1, 1, 1, 1, 3, 3, 3]);
+  assert.deepEqual(read(root, 'vi.json').stories.map((s) => s.topic), ['climate', 'ai']); assert.match(read(root, 'run.json').languages.vi.dropped[0].why[0], /no usable answer/);
+});
