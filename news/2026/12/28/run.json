@@ -3,44 +3,45 @@
   "languages": {
     "vi": {
       "stories": 12,
-      "rewritten": 4,
+      "rewritten": 11,
       "dropped": [
         {
-          "id": "2026-12-28-334762da",
-          "title": "When can you retire a signing algorithm?",
+          "id": "2026-12-28-acbef71b",
+          "title": "When OpenTelemetry context survives a message broker, and when it doesn’t",
           "why": [
-            "copilot gave no usable answer after 3 tries: \"2026-12-28-334762da\": the body has 734 words, and 400 is the limit"
+            "Say that the confluent-kafka instrumentation, not the client library, wraps poll() and makes its own consumer span current.",
+            "Say the authors run into this while helping the teams they work with find where context is lost, since their own environments use propagation to route requests.",
+            "Reword the sentence defining context propagation, which is a close translation of the source sentence."
           ]
         },
         {
-          "id": "2026-12-28-2d54e212",
-          "title": "Cloudflare Radar 2026: Bots Outnumber Humans, Claude Tops Agentic Requests, and PQ-TLS Reaches 73%",
+          "id": "2026-12-28-9bddb029",
+          "title": "FEDS Note: Dealers' Treasury Market Activity and eSLR Rule Modification",
           "why": [
-            "Rewrite the sentence containing 'theo khi lưu lượng' because it is hard to follow.",
-            "Remove or rephrase 'an ninh mạng đang chi phối lưu lượng Internet' because cybersecurity is not stated as such by the source."
+            "Say banks were allowed to adopt the modified eSLR rule from 1 January 2026, not that it applied to them from that date."
           ]
         },
         {
-          "id": "2026-12-28-f42000d1",
-          "title": "Google Enhances AI-Assisted Android Development with Android CLI and Skills Updates",
+          "id": "2026-12-28-e3715b8d",
+          "title": "Evil Martians Study Finds Static Types Do Not Help Agents Solve More Coding Problems",
           "why": [
-            "Reword the body’s opening sentence instead of translating the source sentence word for word."
+            "Remove the last sentence of the second body paragraph, which describes the source text as a short excerpt instead of reporting the news."
           ]
         }
       ]
     }
   },
-  "made_at": "2026-12-28T02:36:07.288Z",
-  "sources_read": 21,
+  "made_at": "2026-12-28T16:32:33.850Z",
+  "sources_read": 23,
   "sources_failed": [],
-  "considered": 38,
+  "considered": 42,
   "chosen": 15,
   "ai": {
-    "calls": 29,
+    "calls": 0,
     "tokens_in": 0,
     "tokens_out": 0,
     "by": [
-      "copilot"
+      "local agent"
     ]
   }
 }
