@@ -1,15 +1,63 @@
-# SAMPLE TOPICS. Replace them with yours. This file is public if the repository is.
+# What you want to read. This file is public if the repository is.
 # The order is the priority: topics higher up win when space is short.
 
 reader: "" # optional, one line about what you care about, for example "I build software and follow climate policy"
 
 topics:
+  - id: architecture
+    name: { vi: "Kiến trúc phần mềm", en: "Software architecture" }
+    about: "How large software systems are designed: distributed systems, event-driven design, data, APIs, trade-offs, migrations, real cases from companies"
+    include: [ architecture, distributed systems, microservices, event sourcing, messaging, database, scalability, design ]
+    exclude: [ sponsored, webinar ]
+    max_stories: 4
+    active: true
+
+  - id: cloud
+    name: { vi: "Cloud và vận hành", en: "Cloud and operations" }
+    about: "Kubernetes, cloud platforms, observability, reliability and security of running systems"
+    include: [ Kubernetes, observability, reliability, OpenTelemetry, security ]
+    exclude: [ sponsored, webinar ]
+    max_stories: 2
+    active: true
+
   - id: ai
     name: { vi: "AI và công nghệ", en: "AI and technology" }
     about: "AI law, products and research that affect people who build software"
-    include: [ AI, LLM, robot, chip ]
+    include: [ AI, LLM, agents, chip ]
     exclude: [ sponsored ]
     max_stories: 3
+    active: true
+
+  - id: finance
+    name: { vi: "Tài chính và thị trường", en: "Finance and markets" }
+    about: "Markets, banks, payments, financial technology, and research on investing and risk"
+    include: [ market, bank, stocks, bonds, payments, risk ]
+    exclude: [ enforcement action ]
+    max_stories: 3
+    active: true
+
+  - id: economy
+    name: { vi: "Kinh tế và lãi suất", en: "Economy and interest rates" }
+    about: "Interest rates, inflation, jobs, trade and what central banks decide"
+    include: [ inflation, interest rate, monetary policy, growth, trade ]
+    exclude: []
+    max_stories: 2
+    active: true
+
+  - id: science
+    name: { vi: "Khoa học", en: "Science" }
+    about: "New findings in biology, medicine, materials, chemistry and the earth"
+    include: []
+    exclude: []
+    max_stories: 3
+    active: true
+
+  - id: space
+    name: { vi: "Vũ trụ và vật lý", en: "Space and physics" }
+    about: "Space missions, astronomy, cosmology and physics"
+    include: [ telescope, planet, quantum, particle ]
+    exclude: []
+    max_stories: 2
     active: true
 
   - id: climate
@@ -17,15 +65,7 @@ topics:
     about: "Clean energy, extreme weather, climate policy"
     include: [ hydrogen, solar, wind, carbon ]
     exclude: []
-    max_stories: 3
-    active: true
-
-  - id: science
-    name: { vi: "Khoa học", en: "Science" }
-    about: "New findings, space, materials"
-    include: []
-    exclude: []
-    max_stories: 3
+    max_stories: 1
     active: true
 
   - id: society
@@ -33,5 +73,5 @@ topics:
     about: "How people live, rights, language and culture around the world"
     include: []
     exclude: []
-    max_stories: 2
+    max_stories: 1
     active: true

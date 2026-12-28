@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { collect } from './collect.mjs';
 import { dueNow, editionDir, loadConfig, localNow } from './config.mjs';
 import { createAsker, NeedAnswers, triage, workDir, write } from './pipeline.mjs';
-import { openPullRequest } from './publish.mjs';
+import { openPullRequest, sync } from './publish.mjs';
 import { answerIssue, handleIssue } from './settings.mjs';
 import { buildSite, serveSite } from './site.mjs';
 
@@ -18,6 +18,7 @@ const HELP = `Usage: npm run news -- <command> [options]
   pr          4. open a pull request with the day's files
   run         steps 1 to 3
   all         steps 1 to 4
+  sync        take in what was merged on GitHub, before a new day
   due         say whether the scheduled run has work to do now
   check       check the settings files
   site        build the website into _site (add --serve to look at it on this computer)
@@ -45,9 +46,10 @@ function due(cfg, date) {
 async function main() {
   const { values: o, positionals: [cmd] } = parseArgs({ allowPositionals: true, options: { agent: { type: 'boolean' }, profile: { type: 'string' }, date: { type: 'string' }, hours: { type: 'string' }, fresh: { type: 'boolean' }, 'dry-run': { type: 'boolean' }, serve: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
   if (!cmd || o.help) return say(HELP);
-  if (!['collect', 'triage', 'write', 'pr', 'run', 'all', 'due', 'check', 'site', 'change', 'answer'].includes(cmd)) throw new Error(`Unknown command "${cmd}".\n\n${HELP}`);
+  if (!['collect', 'triage', 'write', 'pr', 'run', 'all', 'sync', 'due', 'check', 'site', 'change', 'answer'].includes(cmd)) throw new Error(`Unknown command "${cmd}".\n\n${HELP}`);
   const cfg = loadConfig(process.env.NEWS_ROOT ?? process.cwd());
   if (cmd === 'check') return say(`The settings are fine: ${cfg.topics.length} topics, ${cfg.sources.length} sources, ${cfg.site.languages.join(', ')}.`);
+  if (cmd === 'sync') return say(sync(cfg));
   if (cmd === 'site') {
     const b = buildSite(cfg.root);
     say(`The site is in ${path.relative(process.cwd(), b.out) || '.'}: ${b.days} days, latest ${b.latest ?? 'none yet'}.${b.repo ? '' : ' No GitHub repository was found, so the settings page can\'t send changes.'}`);
@@ -90,8 +92,10 @@ async function main() {
     say(`2. Triage: chose ${stories.length} stories.`);
     for (const s of stories) say(`   ${String(s.score).padStart(3)}  ${s.topic.padEnd(10)} ${s.sources[0].title}`);
     if (cmd !== 'triage') {
-      const { dir: out, run } = await write(cfg, date, stories, ask);
+      const { dir: out, run } = await write(cfg, date, stories, ask, { log: say });
       for (const [l, r] of Object.entries(run.languages)) say(`3. Write (${l}): ${r.stories} stories, ${r.rewritten} rewritten after the check, ${r.dropped.length} left out.`);
+      const least = Math.min(...Object.values(run.languages).map((r) => r.stories));
+      if (least < cfg.site.aim_stories) say(`   That is fewer than the ${cfg.site.aim_stories} you want. The sources had no more that fits your topics.`);
       say(`EDITION READY: ${path.relative(cfg.root, out)}`);
     }
   }

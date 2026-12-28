@@ -68,3 +68,14 @@ test('hidden stories leave the site, and a strange story id stops the build', ()
   withNews(root, '2026-12-27', 'vi', [story('2026-12-27-../../../x')]);
   assert.throws(() => buildSite(root), /not a story id/);
 });
+
+test('the source article is named and linked on the card and above the story', () => {
+  const root = project({ a: 'https://a.example/feed' }), source = { name: 'Source A', lang: 'en', time: '2026-12-26T20:00:00.000Z', title: 'The original title', url: 'https://a.example/1', whole: true, author: 'A. Writer', licence: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' } };
+  withNews(root, '2026-12-27', 'vi', [story('2026-12-27-0000000a', { body: ['Đoạn một.', 'Đoạn hai.'], sources: [source] }), story('2026-12-27-0000000b', { body: ['Chỉ có một đoạn.'], sources: [{ ...source, whole: false }] }), story('2026-12-27-0000000c')]);
+  const read = build(root), page = read('2026/12/27/0000000a/index.html');
+  assert.match(read('index.html'), /Bài gốc: <strong>Source A<\/strong> · <a href="https:\/\/a\.example\/1"[^>]*><span lang="en">The original title/);
+  assert.ok(page.indexOf('The original title') < page.indexOf('Đoạn một.')); assert.match(page, /<p>Đoạn một\.<\/p>\s*<p>Đoạn hai\.<\/p>/);
+  assert.match(page, /Tác giả: A\. Writer/); assert.match(page, /creativecommons\.org\/licenses\/by\/4\.0/); assert.doesNotMatch(page, /chỉ dùng được đoạn giới thiệu/);
+  assert.match(read('2026/12/27/0000000b/index.html'), /chỉ dùng được đoạn giới thiệu/);
+  assert.match(read('2026/12/27/0000000c/index.html'), /<p>Tóm tắt\.<\/p>/); // a story from before the body existed
+});

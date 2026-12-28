@@ -2,12 +2,12 @@ import { issueBody, issueUrl, makeId, steps } from './change.js';
 
 const data = JSON.parse(document.getElementById('data').textContent);
 const app = document.getElementById('app');
-const HOURS = { '06:00': ['03:47', '05:47'], '07:00': ['04:47', '06:47'], '08:00': ['05:47', '07:47'] };
+const HOURS = ['06:00', '07:00', '08:00'];
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const base = { topics: data.topics, sources: data.sources, site: data.site, hidden: data.hidden };
 let now = copy(base);
-const ui = { tab: location.hash.slice(1) || 'topics', lang: data.ui, editing: null, sent: null, tried: false, note: null, feed: { url: '', res: '', agreed: false, name: '', lang: 'en' }, pulls: null, runs: null, found: null, copied: false };
+const ui = { tab: location.hash.slice(1) || 'topics', lang: data.ui, editing: null, sent: null, tried: false, note: null, feed: { url: '', res: '', agreed: false, name: '', lang: 'en' }, pulls: null, found: null, copied: false };
 
 const W = {
   settings: ['Cài đặt', 'Settings'], access: ['Ai cũng xem được trang này. Chỉ thay đổi từ tài khoản GitHub của chủ trang mới được nhận.', 'Anyone can view this page. Only changes from the owner’s GitHub account are accepted.'],
@@ -29,8 +29,7 @@ const W = {
   addOn: ['Thêm và bật', 'Add and turn on'], addOff: ['Thêm nhưng để tắt', 'Add, but keep off'], badAT: ['Địa chỉ này chưa đúng', 'This address isn’t right'], badAB: ['Địa chỉ phải bắt đầu bằng https:// và là liên kết RSS trên trang của nguồn.', 'It has to start with https:// and be an RSS link from the source’s site.'], dupT: ['Nguồn này đã có trong danh sách', 'This source is already in the list'],
   vnT: ['Trang này không dùng được báo chí Việt Nam', 'This site can’t use Vietnamese press'], vnB: ['Trang cá nhân công khai đăng lại tin của báo chí Việt Nam cần có giấy phép. Trang trên GitHub Pages luôn công khai.', 'A public personal site that carries Vietnamese press news needs a licence, and a site on GitHub Pages is always public.'],
   cleared: ['Đã xác nhận', 'Cleared'], unchecked: ['Chưa đọc điều khoản', 'Terms not checked'],
-  bulletin: ['Bản tin', 'Bulletin'], schedule: ['Giờ chạy', 'Schedule'], ready: ['Có bản tin trước (giờ Việt Nam)', 'Ready by (Vietnam time)'], runDays: ['Ngày chạy', 'Days'], repoT: ['Trang và kho mã', 'Site and repository'], repoB: ['Trang luôn công khai. Nếu kho mã công khai thì chủ đề, cài đặt và lịch sử thay đổi cũng vậy.', 'The site is always public. If the repository is public, so are the topics, settings and change history.'], openRepo: ['Mở kho mã', 'Open the repository'],
-  runs: ['Các lần chạy gần đây', 'Recent runs'], rerun: ['Chạy lại trên GitHub', 'Run again on GitHub'], noRuns: ['Chưa có lần chạy nào.', 'Nothing has run yet.'], done: ['Xong', 'Done'], failed: ['Lỗi', 'Failed'], running: ['Đang chạy', 'Running'],
+  bulletin: ['Bản tin', 'Bulletin'], schedule: ['Giờ có tin', 'When it is due'], readyB: ['Agent trên máy của bạn làm bản tin, nên giờ chạy do máy bạn đặt. Trang đọc dùng giờ và ngày này để báo khi bản tin hôm nay chưa có.', 'An agent on your computer makes the news, so your computer sets when it runs. The site uses this time and these days to say when today’s bulletin is missing.'], ready: ['Có bản tin trước (giờ Việt Nam)', 'Ready by (Vietnam time)'], runDays: ['Ngày chạy', 'Days'], repoT: ['Trang và kho mã', 'Site and repository'], repoB: ['Trang luôn công khai. Nếu kho mã công khai thì chủ đề, cài đặt và lịch sử thay đổi cũng vậy.', 'The site is always public. If the repository is public, so are the topics, settings and change history.'], openRepo: ['Mở kho mã', 'Open the repository'],
   stories: ['Tin mới nhất', 'Latest stories'], hideB: ['Ẩn tin cũng qua pull request. Tin rời khỏi trang vài phút sau khi bạn merge, nhưng vẫn còn trong lịch sử kho mã.', 'Hiding also goes through a pull request. The story leaves the site a few minutes after you merge, but stays in the repository’s history.'], hide: ['Ẩn', 'Hide'], show: ['Hiện lại', 'Show again'], noStories: ['Chưa có tin nào.', 'No stories yet.'],
   on: ['Đang bật', 'On'], off: ['Đang tắt', 'Off'], none: ['không có', 'none'], order: ['Thứ tự', 'Order'], newSource: ['Nguồn mới', 'New source'], hidden: ['Đang ẩn', 'Hidden'], shown: ['Đang hiện', 'Shown'],
   need: ['Hãy sửa những điểm này trước', 'Fix these first'], needName: ['Chủ đề nào cũng cần có tên.', 'Every topic needs a name.'], needTopic: ['Cần ít nhất một chủ đề đang bật.', 'At least one topic has to be on.'], needSource: ['Cần ít nhất một nguồn đang bật.', 'At least one source has to be on.'], needDay: ['Cần chọn ít nhất một ngày.', 'Choose at least one day.'],
@@ -125,12 +124,6 @@ async function look(force) {
   }
   draw();
 }
-async function lookRuns() {
-  if (!data.repo || ui.runs) return;
-  ui.runs = [];
-  try { ui.runs = (await api('actions/workflows/morning.yml/runs?per_page=5')).workflow_runs.map((r) => ({ at: r.run_started_at, status: r.status, ok: r.conclusion === 'success', number: r.id })); } catch { ui.runs = 'bad'; }
-  if (ui.tab === 'bulletin') draw();
-}
 
 function panel() {
   const r = rows();
@@ -218,19 +211,16 @@ const tabs = {
         ui.note === x.id && h('label', { class: 'opt' }, h('input', { type: 'checkbox', onchange: () => { ui.note = null; change((s) => { s.sources[n].terms = 'cleared'; s.sources[n].active = true; }); } }), h('span', {}, t('agree'))))));
   },
   bulletin() {
-    const s = now.site, when = (iso) => new Intl.DateTimeFormat(ui.lang, { timeZone: data.zone, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
-    lookRuns();
+    const s = now.site;
     return h('main', { class: 'col', id: 'main' }, h('h1', { class: 'small' }, t('bulletin')),
       h('div', { class: 'grid fit' },
         h('section', { class: 'card' }, h('h2', { class: 'h3' }, t('schedule')),
-          field('ready', t('ready'), pick(Object.keys(HOURS).map((x) => [x, x]), s.ready_by, (v) => change((y) => { y.site.ready_by = v; }))),
-          h('p', { class: 'muted' }, en() ? `Starts at ${HOURS[s.ready_by][0]} and tries again until ${HOURS[s.ready_by][1]} if needed. GitHub can start a run late, so this is a target.` : `Bắt đầu lúc ${HOURS[s.ready_by][0]}, thử lại đến ${HOURS[s.ready_by][1]} nếu cần. GitHub có thể chạy trễ, nên đây là giờ mục tiêu.`),
+          field('ready', t('ready'), pick(HOURS.map((x) => [x, x]), s.ready_by, (v) => change((y) => { y.site.ready_by = v; }))),
+          h('p', { class: 'muted' }, t('readyB')),
           h('div', { class: 'row', role: 'group', 'aria-label': t('runDays') }, DAYS.map((d) => btn('chip', dayName(d), () => change((y) => { y.site.days = DAYS.filter((x) => (x === d ? !s.days.includes(d) : s.days.includes(x))); }), { 'aria-pressed': String(s.days.includes(d)) })))),
         h('section', { class: 'card' }, h('h2', { class: 'h3' }, t('repoT')), h('p', {}, t('repoB')), data.repo && h('div', {}, out('btn2', t('openRepo'), gh(''))))),
       data.repo && h('section', { class: 'card' }, h('h2', { class: 'h3' }, t('openPulls')),
         ui.pulls === 'bad' ? h('p', {}, `${t('noGh')} `, out('', t('onGh'), gh('pulls'))) : ui.pulls && !ui.pulls.length ? h('p', {}, t('noPulls')) : (ui.pulls ?? []).map((p) => h('div', { class: 'rowb line' }, h('p', { class: 'grow' }, `#${p.number} ${p.title}`), out('btn2', t('openPr'), gh(`pull/${p.number}`))))),
-      data.repo && h('section', { class: 'card' }, h('div', { class: 'rowb' }, h('h2', { class: 'h3' }, t('runs')), out('btn2', t('rerun'), gh('actions/workflows/morning.yml'))),
-        ui.runs === 'bad' ? h('p', {}, t('noGh')) : ui.runs && !ui.runs.length ? h('p', {}, t('noRuns')) : (ui.runs ?? []).map((r) => h('div', { class: 'rowb line' }, h('a', { class: 'grow', href: gh(`actions/runs/${r.number}`), target: '_blank', rel: 'noopener noreferrer' }, when(r.at)), h('span', { class: `badge ${r.status !== 'completed' ? '' : r.ok ? 'good' : 'bad'}` }, r.status !== 'completed' ? t('running') : r.ok ? t('done') : t('failed'))))),
       h('section', { class: 'card' }, h('h2', { class: 'h3' }, t('stories')), h('p', { class: 'muted' }, data.stories.length ? t('hideB') : t('noStories')),
         data.stories.map((x) => { const hid = now.hidden.includes(x.id); return h('div', { class: 'rowb line' }, h('p', { class: 'grow' }, x.headline), btn('chip', hid ? t('show') : t('hide'), () => change((y) => { y.hidden = hid ? y.hidden.filter((i) => i !== x.id) : [...y.hidden, x.id]; }), { 'aria-pressed': String(hid), 'aria-label': `${hid ? t('show') : t('hide')}: ${x.headline}` })); })));
   },

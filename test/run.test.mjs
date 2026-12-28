@@ -104,9 +104,42 @@ test('opens one pull request a day and leaves open work alone', async () => {
   assert.equal(code, 0, out); assert.match(out, /pull\/7/);
   assert.equal(sh(root, 'git', 'branch', '--show-current'), 'mine'); assert.equal(fs.readFileSync(path.join(root, 'draft.txt'), 'utf8'), 'my unfinished work');
   assert.deepEqual(sh(remote, 'git', 'diff', '--name-only', 'main', `news/${DATE}`).split('\n'), ['news/2026/12/27/run.json', 'news/2026/12/27/vi.json']);
-  const pr = fs.readFileSync(path.join(bin, 'body.md'), 'utf8'); assert.match(pr, /\[Source A\]\(<https:\/\/a\.example\/port>\)/); assert.match(pr, /1 rewritten after the check/);
+  const pr = fs.readFileSync(path.join(bin, 'body.md'), 'utf8'); assert.match(pr, /From Source A \(summary only\): \[Velmar port begins six-month hydrogen crane trial\]\(<https:\/\/a\.example\/port>\)/); assert.match(pr, /1 rewritten after the check/);
   const second = await cli(root, ['pr', '--date', DATE], env); assert.equal(second.code, 0, second.out);
   const calls = fs.readFileSync(log, 'utf8'); assert.equal(calls.match(/pr create/g).length, 1); assert.match(calls, /pr edit/); assert.ok(!/pr merge/.test(calls), 'it never merges unless told to');
   assert.equal(sh(root, 'git', 'worktree', 'list').split('\n').length, 1);
   sh(remote, 'git', 'update-ref', 'refs/heads/main', `refs/heads/news/${DATE}`); const third = await cli(root, ['pr', '--date', DATE], env); assert.match(third.out, /already on the main branch/);
+});
+
+test('a run reads the full articles, keeps their text out of the news files, and copes with a page that fails', async () => {
+  const long = (w) => [1, 2, 3, 4].map((n) => `<p>Part ${n}. ${`The ${w} port ran 14 cranes on hydrogen. `.repeat(12)}</p>`).join(''), asked = [], seen = [];
+  const f = await serve((q, r) => {
+    seen.push(q.url);
+    if (q.url === '/a') return r.end(rss([{ title: 'Velmar port begins six-month hydrogen crane trial', url: `${f.url}/page`, ago: 3, text: 'Short.' }, { title: 'Twelve schools pilot AI maths helper', url: `${f.url}/gone`, ago: 4, text: 'Teachers can see it.' }]));
+    if (q.url === '/b') return r.end(rss([{ title: 'Hydrogen cranes start work at Velmar', url: 'https://b.example/c', ago: 4, text: 'Short.', full: long('Feed') }, { title: 'Comet nucleus splits, images show', url: 'https://b.example/d', ago: 5, text: 'Two pieces.', full: long('Comet') }]));
+    if (q.url === '/page') return r.end(`<body><nav><p>Menu</p></nav><article>${long('Page')}</article></body>`);
+    r.writeHead(404).end();
+  });
+  const ai = await serve(async (q, r) => { const p = JSON.parse(await body(q)).messages[1].content; asked.push(p); r.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(fakeAi(p)) } }] })); });
+  const root = project({ a: f.url + '/a', b: f.url + '/b' }, { llm: { type: 'openai', base_url: ai.url, model: 'm' }, sources: { a: { text: 'page' }, b: { text: 'feed', licence: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' } } } });
+  const { code, out } = await cli(root, ['run', '--date', DATE]);
+  assert.equal(code, 0, out); assert.match(out, /Only the summary of "Twelve schools.*404/); assert.match(out, /fewer than the 10/);
+  const w = asked.find((p) => p.includes('You write a morning news page')); for (const x of ['The Page port', 'The Feed port', 'The Comet port', 'Teachers can see it.']) assert.ok(w.includes(x), x);
+  assert.ok(!w.includes('Menu')); assert.ok(!asked[0].includes('The Feed port'), 'choosing needs only the short text');
+  const e = read(root, 'vi.json'); assert.equal(e.stories[0].body.length, 4); assert.deepEqual(e.stories.map((s) => s.sources.some((x) => x.whole)), [true, true, false]);
+  assert.equal(e.stories[1].sources[0].licence.name, 'CC BY 4.0'); assert.ok(!JSON.stringify(e).includes('ran 14 cranes'));
+  await cli(root, ['run', '--date', DATE]); assert.equal(seen.filter((u) => u === '/page').length, 1, 'a page is read once');
+});
+
+test('sync takes in the merged day and keeps other work', async () => {
+  const root = project({ a: 'https://a.example/f' }), remote = tmp(), other = path.join(tmp(), 'c'), day = 'news/2026/12/26/vi.json';
+  sh(remote, 'git', 'init', '-q', '--bare', '-b', 'main'); sh(root, 'git', 'init', '-q', '-b', 'main');
+  const who = (d) => { for (const [k, v] of [['user.name', 't'], ['user.email', 't@example.com'], ['commit.gpgsign', 'false']]) sh(d, 'git', 'config', k, v); };
+  who(root); sh(root, 'git', 'add', '.'); sh(root, 'git', 'commit', '-qm', 'start'); sh(root, 'git', 'remote', 'add', 'origin', remote); sh(root, 'git', 'push', '-q', 'origin', 'main');
+  sh(root, 'git', 'clone', '-q', remote, other); who(other); fs.mkdirSync(path.join(other, 'news/2026/12/26'), { recursive: true }); fs.writeFileSync(path.join(other, day), '{"merged":1}'); sh(other, 'git', 'add', '.'); sh(other, 'git', 'commit', '-qm', 'day'); sh(other, 'git', 'push', '-q', 'origin', 'main');
+  fs.mkdirSync(path.join(root, 'news/2026/12/26'), { recursive: true }); fs.writeFileSync(path.join(root, day), '{"mine":1}'); fs.mkdirSync(path.join(root, 'news/2026/12/27'), { recursive: true }); fs.writeFileSync(path.join(root, 'news/2026/12/27/vi.json'), '{"open":1}');
+  const a = await cli(root, ['sync']); assert.match(a.out, /Up to date/, a.out);
+  assert.equal(fs.readFileSync(path.join(root, day), 'utf8'), '{"merged":1}'); assert.equal(fs.readFileSync(path.join(root, 'news/2026/12/27/vi.json'), 'utf8'), '{"open":1}');
+  fs.writeFileSync(path.join(root, 'x'), 'x'); sh(root, 'git', 'add', 'x'); sh(root, 'git', 'commit', '-qm', 'local'); fs.writeFileSync(path.join(other, 'y'), 'y'); sh(other, 'git', 'add', '.'); sh(other, 'git', 'commit', '-qm', 'y'); sh(other, 'git', 'push', '-q', 'origin', 'main');
+  assert.match((await cli(root, ['sync'])).out, /was not updated/);
 });
