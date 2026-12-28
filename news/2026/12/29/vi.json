@@ -1,0 +1,363 @@
+{
+  "date": "2026-12-29",
+  "lang": "vi",
+  "made_at": "2026-12-28T22:09:48.796Z",
+  "topics": {
+    "architecture": "Kiến trúc phần mềm",
+    "cloud": "Cloud và vận hành",
+    "ai": "AI và công nghệ",
+    "finance": "Tài chính và thị trường",
+    "science": "Khoa học",
+    "space": "Vũ trụ và vật lý",
+    "society": "Xã hội thế giới"
+  },
+  "stories": [
+    {
+      "id": "2026-12-29-acbef71b",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "Trace và baggage bị mất khi đi qua message broker, nhiều thư viện vẫn làm rơi ngữ cảnh",
+      "summary": "Nhóm Signadot thử nghiệm 9 cấu hình OpenTelemetry trên 8 ngôn ngữ và thấy việc truyền ngữ cảnh qua Kafka và RabbitMQ thường thất bại ở phía nhận. Trong 5 trên 9 cấu hình, ít nhất một chiều bị mất trace hoặc baggage. Chỉ Java và Node.js đạt hết mà không cần sửa mã.",
+      "highlight": "Trong 5 trên 9 cấu hình thử nghiệm, message nhận được làm mất trace hoặc baggage ở ít nhất một broker.",
+      "why": "Lỗi xảy ra âm thầm nên trace vẫn trông bình thường, trong khi định tuyến hoặc phân tách theo tenant có thể sai. Đội vận hành nên kiểm tra header thay vì tin vào trace.",
+      "body": [
+        "Một yêu cầu HTTP đi vào, một service gửi message vào Kafka, và service nhận xử lý tiếp. Cả hai service đều tạo span và không có lỗi nào được ghi lại. Nhưng span của service nhận nằm trong một trace khác, và baggage chứa thông tin tenant của yêu cầu đã biến mất. Truyền ngữ cảnh (context propagation) là cách thông tin đi theo yêu cầu qua hệ thống phân tán. Tracing và các logic định tuyến hay phân tách theo tenant đều phụ thuộc vào nó. Với HTTP và gRPC, OpenTelemetry thường tự xử lý. Phần hay hỏng là các bước bất đồng bộ qua broker như Kafka hay RabbitMQ.",
+        "Nhóm tác giả thuộc Signadot gặp vấn đề này khi giúp khách hàng định tuyến yêu cầu tới đúng phiên bản service. Họ không tìm được nơi nào tổng hợp hành vi của từng ngôn ngữ, thư viện và broker, nên đã xây một bộ kiểm thử mã nguồn mở, chạy trên 9 cấu hình OpenTelemetry và 8 ngôn ngữ, với Kafka 3.9.1 và RabbitMQ 3.13. Kết quả: gửi message gần như ở đâu cũng được, với 8 trên 9 cấu hình ghi được ngữ cảnh vào cả hai broker. Nhưng khi nhận, ngữ cảnh thường bị mất. Bài viết phân biệt ba kết quả: pass, fail và “new trace”, tức là traceparent đến nơi nhưng khác trace ID. Trường hợp cuối khó phát hiện nhất, vì giao diện tracing trông vẫn bình thường.",
+        "Theo bài viết, có hai nguyên nhân chính. Thứ nhất, quy ước ngữ nghĩa của OpenTelemetry khuyến nghị dùng span link thay vì quan hệ cha con cho message. Link không làm ngữ cảnh của bên gửi trở thành ngữ cảnh hiện tại, nên lời gọi tiếp theo bắt đầu một trace mới. Thứ hai, cách API của thư viện client được thiết kế quyết định kết quả. Khi client gọi code của bạn qua callback, instrumentation có thể kích hoạt ngữ cảnh trước khi handler chạy. Khi code tự lấy message, ngữ cảnh phải được giữ lại sau lệnh gọi đó. Python là ví dụ rõ nhất: pika với RabbitMQ đạt hết các bài kiểm thử, còn confluent-kafka tạo span mới và chỉ giữ bên gửi dạng link, nên mất baggage. Bài viết cho biết vấn đề này đã được báo từ năm 2023.",
+        "Cách khắc phục chung là tự trích xuất ngữ cảnh từ header của message và kích hoạt nó trước khi handler chạy. Bài viết có ví dụ cho Python với confluent-kafka và nêu cách riêng cho .NET, Ruby, PHP và Go. Tác giả cũng khuyên không nên áp dụng ở mọi nơi. Với consumer xử lý theo lô, link vẫn là cách mô hình hóa tốt hơn. Nên kích hoạt ngữ cảnh cho từng message khi có logic phụ thuộc vào nó, như định tuyến hay phân quyền theo tenant. Kết quả chỉ đúng với các phiên bản đã thử, nên cần kiểm tra lại khi nâng cấp thư viện."
+      ],
+      "sources": [
+        {
+          "name": "CNCF",
+          "lang": "en",
+          "time": "2026-12-25T12:00:00.000Z",
+          "title": "When OpenTelemetry context survives a message broker, and when it doesn’t",
+          "url": "https://www.cncf.io/blog/2026/12/25/when-opentelemetry-context-survives-a-message-broker-and-when-it-doesnt/",
+          "whole": true,
+          "author": "Joe Horsnell, Signadot",
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-b42654ab",
+      "topic": "cloud",
+      "mark": "one",
+      "headline": "Dùng Kyverno và Gateway API để kiểm soát suy luận AI nhiều tenant trên Kubernetes",
+      "summary": "Bài viết trình bày ba tình huống trong đó đội nhóm dùng quyền RBAC hợp lệ vẫn đổi model, chia sẻ model hoặc triển khai GPU ngoài kiểm soát. Các chính sách Kyverno viết bằng CEL chặn những thay đổi đó. Demo mã nguồn mở chạy trên cụm kind với model mô phỏng.",
+      "highlight": "Kyverno chặn việc đổi route sang model lớn hơn hoặc triển khai GPU H100 mà không có cost center.",
+      "why": "Bài viết cho thấy RBAC chưa đủ để kiểm soát model, chi phí GPU và việc chia sẻ trong cụm dùng chung, và đưa ra cách áp dụng chính sách theo từng bước.",
+      "body": [
+        "Các nền tảng chạy model AI trên cụm Kubernetes dùng chung định tuyến lưu lượng qua Gateway API Inference Extension. Một HTTPRoute trỏ đến InferencePool, và endpoint picker chọn pod phù hợp cho từng yêu cầu. Mỗi đội được cấp quyền RBAC trong namespace của mình để tự tạo route và model server. Nhưng RBAC chỉ trả lời câu hỏi ai được làm gì với loại đối tượng nào trong namespace nào. Nó không biết route đang trỏ tới model nào, GPU nào đang được yêu cầu, hay ai trả tiền cho GPU đó.",
+        "Bài viết dùng ba đội trong cùng một cụm. Platform team quản lý namespace models, có model nhỏ llama-8b chạy GPU L4 và model lớn llama-70b chạy GPU H100. Team-research thuộc gói premium có thêm một model tinh chỉnh riêng. Team-assistant thuộc gói chuẩn và chỉ được dùng model nhỏ. Trong kịch bản đầu, team-assistant xin team-research chia sẻ model bằng ReferenceGrant, và hệ thống cho phép. Chính sách restrict-inferencepool-referencegrants cho phép các đội chia sẻ Service, nhưng chỉ platform team được chia sẻ model. Trong kịch bản thứ hai, team-assistant đổi backend từ llama-8b sang llama-70b, khiến mọi yêu cầu khách hàng đi tới model lớn. Chính sách restrict-model-access đối chiếu backend với danh sách model được duyệt trong ConfigMap do platform team quản lý. Chính sách restrict-route-hostnames ngăn một đội gắn route vào hostname của đội khác.",
+        "Kịch bản thứ ba là team-assistant tự triển khai bản sao model lớn trên GPU H100. Các chính sách require-cost-center và restrict-gpu-class-by-tier chặn việc này. Chính sách đầu yêu cầu mọi InferencePool và model server có nhãn cost center. Chính sách sau chỉ cho namespace thuộc gói premium dùng lớp GPU H100, và namespace không có nhãn tier được coi là gói chuẩn.",
+        "Admission chỉ kiểm tra thay đổi mới. Những đối tượng đã tồn tại được quét nền của Kyverno kiểm tra và ghi kết quả vào PolicyReport. Sau ba kịch bản, bài viết nêu bốn lỗi cần xử lý. Quy tắc ReferenceGrant không chạy trong quét nền, vì nó phụ thuộc vào người tạo yêu cầu. Đội vận hành nên xem báo cáo, chuyển chính sách từ Audit sang Deny, rồi mới dùng DeletingPolicy để dọn những gì còn sót. Bài viết cũng lưu ý GPU trong demo chỉ là mô phỏng, và các chính sách ngoài quy tắc ReferenceGrant chạy trong webhook admission chứ không nằm trong API server.",
+        "Demo nằm trong repository nginx/nginx-demos, thư mục nginx-gateway-fabric/inference-governance-with-kyverno. Chạy make test để kiểm thử chính sách mà không cần cụm. Chạy make up và make demo để chạy mọi kịch bản trên cụm kind. Demo dùng Kubernetes v1.37.0, NGINX Gateway Fabric 2.8.0, Gateway API Inference Extension v1.6.2 và Kyverno 1.19.2."
+      ],
+      "sources": [
+        {
+          "name": "CNCF",
+          "lang": "en",
+          "time": "2026-12-28T12:00:00.000Z",
+          "title": "Policy as code for multi-tenant AI inference with Kyverno and the Gateway API",
+          "url": "https://www.cncf.io/blog/2026/12/28/policy-as-code-for-multi-tenant-ai-inference-with-kyverno-and-the-gateway-api/",
+          "whole": true,
+          "author": "Alessandro Fael Garcia and Ciara Stacke, F5",
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-a092c02d",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Xương cẳng tay Denisovan đầu tiên được biết đến, khoảng 140.000 năm tuổi",
+      "summary": "Các nhà khoa học tìm thấy xương cẳng tay Denisovan đầu tiên được biết tới, cùng bốn hóa thạch khác trong một hang động ở Tây Nam Trung Quốc. Xương có sự pha trộn giữa đặc điểm giống người Neanderthal và đặc điểm giống người hiện đại. Phát hiện gợi thêm manh mối về cách loài người cổ này sống và thích nghi.",
+      "highlight": "Đây là xương cẳng tay Denisovan đầu tiên được biết đến, có đặc điểm pha trộn giữa Neanderthal và người hiện đại.",
+      "why": "Phát hiện đưa thêm manh mối về một họ hàng bí ẩn của loài người, giúp hiểu rõ hơn cách họ sống và thích nghi.",
+      "body": [
+        "Theo ScienceDaily, các nhà khoa học đã phát hiện xương cẳng tay Denisovan đầu tiên được biết đến, cùng bốn hóa thạch khác trong một hang động ở Tây Nam Trung Quốc. Tiêu đề bài báo cho biết xương có khoảng 140.000 năm tuổi. Phần tóm tắt chỉ nêu những điểm chính nên không có thêm chi tiết về cách xác định tuổi hay quá trình nghiên cứu.",
+        "Điểm đáng chú ý là xương có sự kết hợp giữa đặc điểm giống người Neanderthal và đặc điểm giống người hiện đại. Theo bài viết, phát hiện này đưa thêm manh mối về cách người Denisovan, một họ hàng bí ẩn của loài người, sống và thích nghi."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-28T09:53:23.000Z",
+          "title": "Rare 140,000-year-old bone reveals new secrets of a mysterious human relative",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261220235624.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-1a2346d7",
+      "topic": "space",
+      "mark": "one",
+      "headline": "Webb tìm thấy quasar xa nhất từng quan sát, chỉ 630 triệu năm sau Vụ Nổ Lớn",
+      "summary": "Các nhà thiên văn phát hiện quasar xa nhất từng được thấy, phát sáng chỉ 630 triệu năm sau Vụ Nổ Lớn. Kính viễn vọng không gian James Webb xác nhận phát hiện này. Quasar chứa một hố đen siêu lớn, nặng hàng trăm triệu lần Mặt Trời.",
+      "highlight": "Quasar này phát sáng chỉ 630 triệu năm sau Vụ Nổ Lớn và chứa hố đen nặng hàng trăm triệu lần Mặt Trời.",
+      "why": "Phát hiện gợi ý các hố đen đầu tiên có thể đã lớn nhanh hơn hoặc khởi đầu lớn hơn so với dự đoán.",
+      "body": [
+        "Theo ScienceDaily, các nhà thiên văn đã tìm thấy quasar xa nhất từng được quan sát, phát sáng chỉ 630 triệu năm sau Vụ Nổ Lớn. Kính viễn vọng không gian James Webb xác nhận phát hiện này. Quasar chứa một hố đen siêu lớn, nặng hơn Mặt Trời hàng trăm triệu lần.",
+        "Bài viết cho rằng kích thước khổng lồ của hố đen này gợi ý hai khả năng: các hố đen thời kỳ đầu có thể đã lớn lên với tốc độ đáng kinh ngạc, hoặc chúng bắt đầu từ kích thước lớn hơn nhiều so với dự đoán. Phần tóm tắt không nêu chi tiết về cách xác định khoảng cách hay khối lượng."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-26T10:08:27.000Z",
+          "title": "James Webb spots a monster black hole from the dawn of time",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261214215237.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-9bddb029",
+      "topic": "finance",
+      "mark": "one",
+      "headline": "Sau khi nới quy định eSLR, nắm giữ kho bạc của đại lý tăng nhưng repo chưa tăng",
+      "summary": "Ghi chú của Cục Dự trữ Liên bang cho biết sau khi nới quy định eSLR đầu năm 2026, nắm giữ kho bạc của đại lý thuộc các GSIB tăng từ khoảng 600 tỷ lên hơn 700 tỷ USD. Hoạt động repo gần như không đổi. Nhóm tác giả gợi ý rằng đại lý đang phòng hộ rủi ro lãi suất bằng hợp đồng tương lai.",
+      "highlight": "Nắm giữ kho bạc của đại lý tăng từ khoảng 600 tỷ USD lên hơn 700 tỷ USD, nhưng repo gần như không đổi.",
+      "why": "Ghi chú cho thấy thay đổi quy định vốn có thể làm đổi cách đại lý tham gia thị trường kho bạc, một thị trường khối lượng lớn và biên lợi nhuận thấp.",
+      "body": [
+        "Ghi chú FEDS của Cục Dự trữ Liên bang Mỹ, do Atman Mohanty, Lubomir Petrasek, Zack Saravay và Martin Waibel viết, xem xét tác động của việc nới quy định tỷ lệ đòn bẩy bổ sung (eSLR) lên hoạt động của đại lý trên thị trường kho bạc Mỹ. Tháng 11 năm 2025, các cơ quan quản lý ngân hàng duyệt sửa đổi để eSLR chủ yếu đóng vai trò lớp đệm sau yêu cầu vốn theo rủi ro, đối với các ngân hàng có tầm quan trọng hệ thống toàn cầu (GSIB). Các ngân hàng được phép áp dụng quy định này từ ngày 1 tháng 1 năm 2026.",
+        "Theo ghi chú, eSLR từng được coi là một trong những ràng buộc chính khiến đại lý khó trung gian trên thị trường kho bạc, vì nó không phân biệt rủi ro và coi kho bạc như các tài sản rủi ro hơn. Sau khi áp dụng quy định mới, nắm giữ kho bạc của các đại lý tăng đáng kể trong quý I năm 2026, từ khoảng 600 tỷ USD lên hơn 700 tỷ USD đến cuối tháng 4. Mức tăng tập trung ở các công ty con đại lý của GSIB vốn có đệm eSLR thấp nhất trong 24 tháng trước đó. Các tác giả cho rằng điều này có thể do các đại lý tận dụng phần dư vốn mà sửa đổi tạo ra.",
+        "Ngược lại, khối lượng repo đảo ngược gần như không đổi trước và sau thời điểm sửa đổi, và không tăng ở nhóm đại lý bị ràng buộc nhiều hơn. Ghi chú đưa ra vài giải thích: bù trừ repo đảo ngược với repo làm giảm tác động lên bảng cân đối; thanh toán bù trừ trung tâm ngày càng phổ biến; và nhu cầu vay repo có thể đang yếu, khi giao dịch chênh lệch cơ sở tiền mặt và tương lai có dấu hiệu giảm trong quý I. Chênh lệch lãi suất repo cũng giảm trước và sau thời điểm này, nhưng các tác giả nói sự giảm đó không trực tiếp do sửa đổi eSLR gây ra.",
+        "Nhóm tác giả dùng phương pháp sai phân kép trên dữ liệu hàng tuần của sáu công ty con môi giới đại lý thuộc GSIB Mỹ, từ ngày 1 tháng 10 năm 2025 đến 26 tháng 4 năm 2026. Kết quả cho thấy các đại lý có đệm eSLR thấp hơn tăng nắm giữ kho bạc, và đồng thời giảm phí chênh lệch khi trung gian với khách hàng. Không thấy thay đổi đáng kể về khối lượng mua bán. Ghi chú cho biết hoạt động kho bạc của đại lý khó bị eSLR hạn chế trong thời gian gần, nhưng vẫn chịu các ràng buộc khác như hạn mức rủi ro nội bộ.",
+        "Phần tăng nắm giữ kho bạc dài hạn được bù một phần bằng việc tăng vị thế bán hợp đồng tương lai kho bạc. Điều này gợi ý rằng đại lý vừa làm thị trường kho bạc vừa phòng hộ rủi ro lãi suất bằng hợp đồng tương lai. Các tác giả nói nếu nhu cầu vay repo tăng trở lại, khoảng trống do eSLR tạo ra có thể giúp đại lý tăng khối lượng repo đảo ngược tương ứng."
+      ],
+      "sources": [
+        {
+          "name": "Federal Reserve (FEDS Notes)",
+          "lang": "en",
+          "time": "2026-12-22T19:30:00.000Z",
+          "title": "FEDS Note: Dealers' Treasury Market Activity and eSLR Rule Modification",
+          "url": "https://www.federalreserve.gov/econres/notes/feds-notes/dealers-treasury-market-activity-and-eslr-rule-modification-20261222.html",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-01733e69",
+      "topic": "space",
+      "mark": "one",
+      "headline": "Artemis Accords đạt 79 quốc gia ký kết, với kỷ lục 20 nước ký trong năm 2026",
+      "summary": "NASA cho biết năm 2026 có kỷ lục 20 quốc gia ký Artemis Accords, nâng tổng số lên 79 vào cuối năm. Các đối tác được thử áp dụng 10 nguyên tắc trên Moon Base, như chia sẻ dữ liệu khoa học, khả năng tương tác và giảm rác vũ trụ. Hội nghị lần thứ năm thông qua khuyến nghị về mảnh vỡ trên quỹ đạo Mặt Trăng.",
+      "highlight": "Năm 2026 có kỷ lục 20 quốc gia ký Artemis Accords, nâng tổng số lên 79 vào cuối năm.",
+      "why": "Cho thấy hợp tác quốc tế đang mở rộng trong thám hiểm Mặt Trăng, khi các quy tắc về chia sẻ dữ liệu và giảm rác vũ trụ được đưa vào thực tế.",
+      "body": [
+        "NASA cho biết bước sang năm 2027, khoảng 40% các quốc gia trên thế giới đang làm việc với cơ quan này thông qua Artemis Accords, bộ nguyên tắc về thám hiểm vũ trụ minh bạch, hòa bình, có trách nhiệm và an toàn. Khoảng hai phần ba các quốc gia là bên của Hiệp ước Vũ trụ năm 1967 cũng đã ký Accords. Năm 2026 có kỷ lục 20 quốc gia ký, và Kazakhstan ký vào tháng 12, đưa tổng số lên 79.",
+        "Trong năm, NASA cho các đối tác cơ hội đưa 10 nguyên tắc vào thực tế trên Moon Base, gồm chia sẻ dữ liệu khoa học, khả năng tương tác và giảm rác vũ trụ quanh Mặt Trăng. Tháng 3, NASA công bố kế hoạch Moon Base tại sự kiện Ignition và mời mọi bên ký tham gia. Sau đó, các đối tác được mời đề xuất thiết bị trình diễn khoa học và công nghệ để bay trên tàu đổ bộ của NASA từ năm 2027, cùng CubeSat cho các sứ mệnh Artemis tương lai. Tháng sau, bốn CubeSat của Argentina, Đức, Ả Rập Xê Út và Hàn Quốc được phóng cùng Artemis II.",
+        "Phó Quản trị viên NASA Matt Anderson nói: “Hiệp ước Artemis đang chuyển từ nguyên tắc sang thực tế đúng lúc chúng ta cần nhất.” Ông cho biết NASA đang hành động khẩn trương để đưa người Mỹ trở lại bề mặt Mặt Trăng, xây dựng Base và không bỏ lỡ Mặt Trăng lần nữa. Theo ông, điều đó nghĩa là biến cam kết chung thành năng lực thực tế thông qua khả năng tương tác, chia sẻ dữ liệu khoa học, giảm rác vũ trụ và các tiêu chuẩn kỹ thuật.",
+        "Các hoạt động kỹ thuật tiếp tục trong năm. Hội thảo thường niên lần thứ tư tổ chức tại Lima, Peru vào tháng 5, có đại diện từ 30 quốc gia và là lần đầu tiên diễn ra ở Nam Mỹ. Một loạt hội thảo khoa học mở trực tuyến chạy từ 28 tháng 7 đến 8 tháng 9. Hội nghị các người đứng đầu lần thứ năm diễn ra vào tháng 10 tại Antalya, Thổ Nhĩ Kỳ, bên lề Đại hội Du hành Vũ trụ Quốc tế lần thứ 77, với hơn 40 bộ trưởng và người đứng đầu cơ quan vũ trụ. Hội nghị thông qua khuyến nghị giảm mảnh vỡ trên quỹ đạo và bề mặt Mặt Trăng, và sẽ được chuyển tới Ủy ban Liên Hợp Quốc về Sử dụng Hòa bình Không gian Vũ trụ.",
+        "Hiệp ước được Mỹ cùng bảy quốc gia sáng lập khác thành lập năm 2020, dưới nhiệm kỳ đầu của chính quyền Trump, để đáp ứng sự quan tâm ngày càng tăng của chính phủ và công ty tư nhân đối với hoạt động trên Mặt Trăng. Bài viết mô tả đây là bộ nguyên tắc thực tiễn đầu tiên nhằm tăng cường minh bạch, an toàn và phối hợp. Bài viết là thông cáo của NASA và không nêu rủi ro hay câu hỏi mở nào."
+      ],
+      "sources": [
+        {
+          "name": "NASA",
+          "lang": "en",
+          "time": "2026-12-28T20:58:44.000Z",
+          "title": "NASA, Artemis Accords Partners Build Momentum for Lunar Exploration",
+          "url": "https://www.nasa.gov/organizations/oiir/artemis-accords/nasa-artemis-accords-partners-build-momentum-for-lunar-exploration/",
+          "whole": true,
+          "author": "Elizabeth Shaw"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-01cf51a8",
+      "topic": "cloud",
+      "mark": "one",
+      "headline": "Kubernetes v1.38 thêm giới hạn PID theo từng Pod ở giai đoạn alpha",
+      "summary": "Kubernetes v1.38 cho phép đặt giới hạn số tiến trình (PID) riêng cho từng Pod, thay vì chỉ một giới hạn chung cho cả node. Tính năng đang ở alpha, cần bật cổng PerPodPIDLimit và chỉ chạy trên Linux với cgroup v2. Mục tiêu là cô lập workload không đáng tin cậy mà không ảnh hưởng các Pod hạ tầng trên cùng node.",
+      "highlight": "Pod có thể tự đặt giới hạn PID thấp hơn trần của node, nhưng không thể vượt quá trần đó.",
+      "why": "Giúp cô lập workload chạy mã không đáng tin cậy mà không phải nâng hoặc hạ giới hạn chung của cả node, quan trọng với nền tảng đa người thuê.",
+      "body": [
+        "Các node Kubernetes có số PID hữu hạn dùng chung cho mọi Pod và tiến trình hệ thống. Từ Kubernetes 1.14, quản trị viên có thể đặt ngân sách PID cho mỗi Pod qua podPidsLimit của kubelet, để bảo vệ node khỏi tiến trình chạy trốn và fork bomb. Nhưng giới hạn này áp dụng như nhau cho mọi Pod. Nâng giới hạn để phục vụ Pod hạ tầng như agent thu log hay proxy mesh cũng nới lỏng giới hạn với workload không đáng tin cậy. Còn hạ giới hạn để ngăn workload đó lại có thể làm thiếu PID cho Pod hạ tầng.",
+        "Kubernetes v1.38 đưa ra tính năng alpha PerPodPIDLimit, cho phép đặt spec.resources.limits.pids trực tiếp trên Pod. Kubelet áp dụng giới hạn thấp hơn giữa giới hạn của Pod và podPidsLimit của node, nên Pod chỉ có thể siết giới hạn chứ không vượt trần của quản trị viên. Nếu giới hạn của Pod cao hơn trần node, kubelet dùng trần và phát sự kiện PIDLimitCapped. Pod không đặt limits.pids giữ nguyên hành vi cũ. Giá trị hợp lệ nằm trong khoảng từ 128 đến 16.384.",
+        "Tính năng có một số điều kiện. Cần bật cổng PerPodPIDLimit trên kube-apiserver và kubelet. Node phải chạy Linux với cgroup v2; trên cgroup v1, kubelet từ chối Pod khi admission, và Windows luôn bị từ chối. Khi cổng được bật, kubelet khai báo tính năng qua Node Declared Features để scheduler chỉ đặt Pod phù hợp lên node đó. Đây là giới hạn chỉ dành cho PID: không ảnh hưởng QoS, không được scheduler dùng để tính sức chứa, và không đổi được trên Pod đang chạy bằng in-place resize. Giới hạn vẫn có hiệu lực khi Pod dùng hostPID: true.",
+        "Bài viết nêu ba trường hợp. Sandbox AI agent hoặc CI runner chạy mã người dùng gửi lên có thể bị giới hạn ở 256 PID, để fork bomb không làm cạn PID của node. Agent thu log Fluent Bit hay proxy mesh chạy cạnh đó vẫn dùng toàn bộ ngân sách node. Nền tảng đa người thuê có thể gán ngân sách riêng cho từng đội. Ví dụ trong bài có node podPidsLimit là 4096: Pod hạ tầng không đặt limit nên nhận 4096, còn sandbox bị giới hạn ở 512 bất kể nó sinh bao nhiêu tiến trình.",
+        "Bài viết liệt kê các hạn chế của alpha. Không dùng được LimitRange để đặt mặc định hay trần pids cho namespace. status.resources không phản ánh giá trị đã thực thi. Với cgroupsPerQOS: false, Pod-level cgroup không được tạo nên giới hạn PID bị bỏ qua, dù Pod vẫn được chấp nhận. Nếu tắt cổng khi kubelet khởi động lại, các Pod đang chạy có limits.pids sẽ bị từ chối và chuyển sang Failed. Scheduler cũng chỉ kiểm tra khai báo tính năng chứ không kiểm tra phiên bản cgroup, nên Pod vẫn có thể được đặt lên node cgroup v1 rồi bị kubelet từ chối.",
+        "Kế hoạch cho beta, nhắm tới v1.39, gồm bật cổng mặc định, hỗ trợ LimitRange, báo giá trị đã thực thi trong status.resources, và xem xét đưa yêu cầu cgroup v2 vào Node Declared Features. SIG Node phụ trách tính năng và theo dõi trong KEP-6063. Bài viết mời người dùng thử và phản hồi."
+      ],
+      "sources": [
+        {
+          "name": "Kubernetes",
+          "lang": "en",
+          "time": "2026-12-23T18:30:00.000Z",
+          "title": "Kubernetes v1.38: Per-Pod PID Limits in Alpha",
+          "url": "https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/",
+          "whole": true,
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-d26cb113",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Zeaxanthin, dưỡng chất bảo vệ mắt, có thể giúp tăng hiệu quả liệu pháp miễn dịch ung thư",
+      "summary": "Một dưỡng chất tự nhiên thường được dùng để bảo vệ thị lực, zeaxanthin, có thể giúp hệ miễn dịch chống ung thư tốt hơn. Các thí nghiệm ban đầu cho thấy nó có thể làm liệu pháp miễn dịch hiệu quả hơn. Lợi ích trên bệnh nhân vẫn chưa được chứng minh.",
+      "highlight": "Zeaxanthin có thể làm liệu pháp miễn dịch ung thư hiệu quả hơn, nhưng lợi ích trên bệnh nhân chưa được chứng minh.",
+      "why": "Nếu được xác nhận, phát hiện có thể mở ra hướng mới để cải thiện điều trị ung thư bằng miễn dịch, dù hiện vẫn ở giai đoạn thí nghiệm ban đầu.",
+      "body": [
+        "Theo ScienceDaily, zeaxanthin, một dưỡng chất tự nhiên thường được uống để bảo vệ thị lực, có thể làm tăng khả năng hệ miễn dịch chống lại ung thư. Các thí nghiệm ban đầu cho thấy chất này có thể khiến liệu pháp miễn dịch hiệu quả hơn.",
+        "Bài viết nhấn mạnh rằng lợi ích này mới được thấy trong thí nghiệm sơ bộ và chưa được chứng minh trên bệnh nhân. Phần tóm tắt không nêu thêm chi tiết về loại ung thư, liều dùng hay thiết kế nghiên cứu."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-28T10:42:26.000Z",
+          "title": "A common eye health supplement could supercharge cancer treatments",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261221080453.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-17a66de0",
+      "topic": "cloud",
+      "mark": "one",
+      "headline": "Kubernetes v1.38 cho phép Pod lấy hồ sơ seccomp từ registry OCI ở giai đoạn alpha",
+      "summary": "Kubernetes v1.38 thêm tính năng alpha cho phép Pod kéo hồ sơ seccomp từ registry OCI, giống như kéo image container. Hồ sơ phải được ghim bằng digest và chỉ có thể làm container chặt hơn, không lỏng hơn. Tính năng cần runtime hỗ trợ: CRI-O có từ v1.38, còn containerd đang được phát triển.",
+      "highlight": "Hồ sơ seccomp lấy từ registry OCI chỉ có thể làm container chặt hơn, vì runtime gộp nó với hồ sơ nền theo phép giao.",
+      "why": "Đưa hồ sơ seccomp vào cùng registry với image giúp hồ sơ được phiên bản hóa và ký, giảm việc phải đặt tệp thủ công trên từng node.",
+      "body": [
+        "Hồ sơ seccomp giới hạn các system call mà container được gọi. Với loại Localhost, tệp hồ sơ phải có sẵn trên mọi node có thể chạy Pod, bằng cách đưa vào image node, dùng DaemonSet đặc quyền hoặc Security Profiles Operator. Điều này khiến hồ sơ tách rời khỏi ứng dụng, và nếu node thiếu tệp thì container không khởi động được. Kubernetes v1.38 cho phép Pod kéo hồ sơ từ registry OCI với cùng thông tin xác thực như image, khi bật cổng SecurityProfileOCI trên API server và kubelet.",
+        "Hồ sơ được tham chiếu qua oci.ref và phải được ghim bằng digest sha256, sha384 hoặc sha512. API server từ chối tag hay tham chiếu không có registry. Trước khi tạo sandbox, kubelet yêu cầu runtime kéo hồ sơ qua lệnh CRI mới PullSecurityProfile. Nếu kéo thất bại, Pod ở trạng thái Pending và được thử lại. Nếu runtime báo tệp không phải hồ sơ seccomp, quá lớn hoặc nội dung không hợp lệ, Pod thất bại với lý do SecurityProfileRejected. Sau khi Pod đã chạy, kubelet kéo lại hồ sơ trước khi tạo mỗi container, chẳng hạn khi container khởi động lại.",
+        "Runtime không dùng hồ sơ kéo về nguyên trạng. Nó gộp hồ sơ với một hồ sơ nền theo phép giao: thao tác chỉ được cho phép khi cả hai cùng cho phép. Nền là hồ sơ mặc định của runtime hoặc baseline do quản trị node cấu hình. Người dùng cũng có thể đặt oci.baseProfile thành một hồ sơ Localhost trên node, hoặc RuntimeDefault. Bài viết nói nền Localhost có thể lỏng hơn mặc định, nhưng vì là tệp do quản trị node cài đặt nên không cấp thêm quyền nào mà Localhost chưa cấp. Muốn bắt buộc một nền cụ thể, có thể dùng ValidatingAdmissionPolicy. CRI-O ghi cảnh báo SecurityProfileMergeConstrained khi nền làm mất quyền nào đó của hồ sơ kéo về.",
+        "Scheduler chỉ đặt Pod dùng type: OCI lên node khai báo hỗ trợ tính năng qua Node Declared Features. Nếu không node nào phù hợp, Pod ở trạng thái Pending. Khi Pod được gắn trực tiếp bằng nodeName, kubelet v1.38 sẽ từ chối nếu node không chạy được, còn kubelet cũ hơn không từ chối và chạy container Unconfined. Kubelet cũng dọn hồ sơ không còn Pod nào tham chiếu sau khoảng thời gian imageMaximumGCAge; mặc định là 0 nghĩa là không dọn.",
+        "Bài viết nêu các hạn chế của alpha. Chỉ hồ sơ seccomp được kéo; AppArmor sẽ đến sau. Pod privileged không dùng được type OCI. Namespace áp dụng chuẩn baseline hoặc restricted sẽ từ chối loại này. Một hồ sơ đã có sẵn trên node có thể được mọi Pod trên node đó dùng mà không kiểm tra thông tin xác thực của Pod, nên ai dựa vào quyền registry để hạn chế cần lưu ý điều này.",
+        "Để lên beta, SIG Node dự kiến thêm AppArmor, kiểm tra thông tin xác thực của từng Pod khi dùng hồ sơ đã có trên node, và cho phép chuẩn baseline và restricted chấp nhận type OCI. Bài viết cho biết beta có thể đến sớm nhất ở Kubernetes v1.41, và cần thêm runtime hỗ trợ tính năng này."
+      ],
+      "sources": [
+        {
+          "name": "Kubernetes",
+          "lang": "en",
+          "time": "2026-12-22T18:30:00.000Z",
+          "title": "Kubernetes v1.38: Seccomp profiles from OCI registries (alpha)",
+          "url": "https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/",
+          "whole": true,
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-029b24c5",
+      "topic": "space",
+      "mark": "one",
+      "headline": "Mô phỏng cho thấy vật chất tối dạng sóng có thể để lại dấu vết trong ánh sáng bị bẻ cong",
+      "summary": "Các nhà vật lý thiên văn xây dựng mô phỏng cho thấy vật chất tối dạng sóng có thể để lại dấu vết ẩn trong ánh sáng từ các thiên thể xa. Theo nghiên cứu, thấu kính hấp dẫn có thể giúp làm rõ bản chất của vật chất vô hình này. Đây là kết quả mô phỏng, chưa phải quan sát trực tiếp.",
+      "highlight": "Mô phỏng cho thấy vật chất tối dạng sóng có thể để lại dấu vết trong ánh sáng bị thấu kính hấp dẫn bẻ cong.",
+      "why": "Nếu được kiểm chứng, cách này có thể giúp các nhà khoa học làm rõ bản chất của vật chất tối, thứ vẫn còn bí ẩn.",
+      "body": [
+        "Theo ScienceDaily, các nhà vật lý thiên văn đã phát triển mô phỏng cho thấy vật chất tối dạng sóng có thể để lại những dấu vết ẩn trong ánh sáng từ các thiên thể xa. Các kết quả cho rằng thấu kính hấp dẫn, hiện tượng ánh sáng bị khối lượng lớn bẻ cong, có thể giúp làm rõ bản chất thật của vật chất vô hình trong vũ trụ.",
+        "Bài viết dùng từ “có thể” khi nói về kết quả, nên đây là đề xuất dựa trên mô phỏng, chưa phải kết quả đo đạc. Phần tóm tắt không nêu chi tiết về mô hình hay dữ liệu quan sát."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-28T16:53:48.000Z",
+          "title": "Strange distortions in cosmic light could unmask dark matter",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261222065127.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-e3715b8d",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "Nghiên cứu: kiểu tĩnh có thể không làm tăng tỷ lệ coding agent giải đúng bài toán",
+      "summary": "Evil Martians công bố nghiên cứu thực nghiệm, kết luận kiểu tĩnh (static types) có thể không thay đổi khả năng giải bài toán lập trình của coding agent. Theo InfoQ, kết luận có thể đúng hoặc không đúng với các trường hợp ngoài mẫu đã nghiên cứu. Nghiên cứu khuyến khích nhà phát triển đối chiếu giả định của mình với bằng chứng.",
+      "highlight": "Nghiên cứu của Evil Martians cho thấy kiểu tĩnh có thể không làm tăng tỷ lệ giải đúng của coding agent.",
+      "why": "Kết quả có thể thay đổi cách nhà phát triển nhìn nhận vai trò của kiểu tĩnh khi làm việc với coding agent.",
+      "body": [
+        "Theo InfoQ, Evil Martians vừa công bố một nghiên cứu thực nghiệm kết luận rằng kiểu tĩnh có thể không làm thay đổi tỷ lệ giải đúng bài toán lập trình của coding agent. Bài viết cho biết kết luận có thể đúng hoặc không đúng với các trường hợp ngoài mẫu đã nghiên cứu.",
+        "Tác giả bài viết, Bruno Couriol, cho rằng nghiên cứu khuyến khích nhà phát triển đối chiếu giả định của mình về coding agent với bằng chứng hiện có. Phần tóm tắt không nêu thêm số liệu hay phương pháp."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-27T00:40:00.000Z",
+          "title": "Evil Martians Study Finds Static Types Do Not Help Agents Solve More Coding Problems",
+          "url": "https://www.infoq.com/news/2026/12/types-make-agents-no-better/",
+          "whole": false,
+          "author": "Bruno Couriol"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-31d01805",
+      "topic": "society",
+      "mark": "one",
+      "headline": "Cacique Raoni qua đời ở tuổi 94, sau hơn 70 năm đấu tranh cho đất và rừng của người bản địa",
+      "summary": "Cacique Raoni Metuktire, lãnh đạo người bản địa vĩ đại nhất Brazil, qua đời ngày 14 tháng 12 năm 2026 ở tuổi 94 vì ung thư đường tiêu hóa. Ông đấu tranh hơn 70 năm để bảo vệ rừng và đất của người bản địa. Vài ngày trước khi mất, ông nhận được giấy tờ đất nơi ông sinh ra.",
+      "highlight": "Cacique Raoni qua đời ở tuổi 94, vài ngày sau khi nhận giấy tờ đất nơi ông sinh ra.",
+      "why": "Cái chết của ông là một mất mát lớn cho cuộc đấu tranh bảo vệ rừng và đất của người bản địa, khi các mối đe dọa vẫn đang tiếp diễn.",
+      "body": [
+        "Cacique Raoni Metuktire qua đời ngày 14 tháng 12 năm 2026, ở tuổi 94, sau thời gian chăm sóc giảm nhẹ vài tuần tại bệnh viện khu vực Peixoto de Azevedo, bang Mato Grosso. Bài viết, được Global Voices đăng lại từ Agência Pública, gọi ông là lãnh đạo người bản địa vĩ đại nhất Brazil, và có lẽ của cả thế giới. Trong hơn 70 năm, ông đứng ở tuyến đầu chống lại đường xá, khai thác bất hợp pháp, khai thác gỗ và tội phạm môi trường đe dọa rừng và lối sống truyền thống của người bản địa.",
+        "Theo cuốn sách Memories of the Cacique (2025), khi binh lính chĩa súng vào ngực ông trong lúc xây đường BR-080 ở phía bắc Công viên Quốc gia Xingu, ông đã đứng lên bảo họ rời đi. Con đường do chính quyền quân sự lên kế hoạch đã chia đôi lãnh thổ của người Mebêngôkre (Kayapó) và làm mất các biện pháp bảo vệ môi trường. Sách cũng kể về một vụ việc ở Công viên Xingu, nơi 11 người đã chết khi ông đến. Theo sách, ông là người đầu tiên đề nghị giết những kẻ xâm phạm, và trước chủ tịch Funai, ông nói: “Bây giờ, ai xâm phạm đất người bản địa sẽ chết.”",
+        "Ông tham gia phân định nhiều vùng đất của người bản địa và góp phần soạn một chương của Hiến pháp 1988 về quyền của người bản địa. Ông cũng góp phần ngăn đập Kararaô trên sông Xingu, và giúp người các dân tộc bản địa chấm dứt giết chóc lẫn nhau. Nhiều người coi ông như một “nguyên thủ” của các dân tộc. Ông từng gặp Vua Leopold III của Bỉ, hầu hết tổng thống Pháp từ François Mitterrand, và nhạc sĩ Sting, người từng cùng ông đi lưu diễn châu Âu. Ông lên bìa National Geographic năm 1975, và một phim tài liệu về ông được đề cử Oscar năm 1979.",
+        "Ông cũng là một pajé, tức thầy tâm linh người bản địa. Trong sách, ông nói: “Là một pajé, tôi có thể thấy mọi thứ.” Ông đã gặp mọi tổng thống Brazil từ năm 1985, trừ Jair Bolsonaro. Với Lula, quan hệ có nhiều xung đột. Ông phản đối đập Belo Monte, và cho rằng Lula đã đồng ý với ông nhưng vẫn tiếp tục dự án. Đập được khánh thành năm 2016 và làm thay đổi dòng sông, ảnh hưởng đến hàng nghìn cư dân và người bản địa. Bài viết nói nhà máy hiện hoạt động dưới công suất và nhiều cam kết với người dân chưa được thực hiện.",
+        "Tại COP30 ở Belém năm 2025, khi 93 tuổi, ông yêu cầu tổng thống không cho phép khoan thăm dò dầu ở cửa sông Amazon. Ông nói: “Tôi đã ủng hộ Tổng thống Lula, nhưng ông ấy phải lắng nghe tôi.” Ngày 19 tháng 11, Lula đến thăm và ký phân định lãnh thổ bản địa Kapôt Nhĩnore, nơi cha mẹ ông được chôn cất. Ông qua đời vài ngày sau khi nhận giấy tờ đất nơi ông sinh ra, trong đó khoảng 15% đã bị chăn nuôi bò và đồn điền đậu nành chiếm dụng. Bài viết kết thúc bằng câu của ông: “Của cải của chúng ta là dòng sông; là rừng.”"
+      ],
+      "sources": [
+        {
+          "name": "Global Voices",
+          "lang": "en",
+          "time": "2026-12-23T20:51:26.000Z",
+          "title": "Brazil bids farewell to the leader who showed Indigenous peoples’ struggle to the world",
+          "url": "https://globalvoices.org/2026/12/23/brazil-bids-farewell-to-the-leader-who-showed-indigenous-peoples-struggle-to-the-world/",
+          "whole": true,
+          "author": "Liam Anderson",
+          "licence": {
+            "name": "CC BY 3.0",
+            "url": "https://creativecommons.org/licenses/by/3.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-f42000d1",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "Google mở rộng Android CLI và kho kỹ năng để hỗ trợ lập trình Android bằng AI",
+      "summary": "Theo InfoQ, Google mở rộng Android CLI và kho kỹ năng Android để hỗ trợ phát triển Android bằng AI trong toàn bộ vòng đời ứng dụng. Các thay đổi bao phủ từ xây dựng giao diện, kiểm thử và gỡ lỗi đến hiệu năng, bảo mật và tuân thủ chính sách Google Play.",
+      "highlight": "Google mở rộng Android CLI và kho kỹ năng Android để hỗ trợ lập trình AI từ giao diện đến bảo mật.",
+      "why": "Các công cụ này nhắm đến nhà phát triển Android đang dùng AI trong quy trình làm việc, kể cả việc tuân thủ chính sách Google Play.",
+      "body": [
+        "Theo InfoQ, Google đã mở rộng Android CLI và kho kỹ năng Android, nhằm hỗ trợ lập trình Android bằng AI trong toàn bộ vòng đời phát triển. Bài viết nêu các mảng từ triển khai giao diện, kiểm thử đến gỡ lỗi, phân tích hiệu năng, bảo mật và tuân thủ chính sách Google Play. Tác giả là Sergio De Simone.",
+        "Phần tóm tắt chỉ nêu phạm vi của đợt cập nhật, không có chi tiết về từng tính năng hay cách sử dụng."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-27T19:00:00.000Z",
+          "title": "Google Enhances AI-Assisted Android Development with Android CLI and Skills Updates",
+          "url": "https://www.infoq.com/news/2026/12/android-cli-skills-updates/",
+          "whole": false,
+          "author": "Sergio De Simone"
+        }
+      ]
+    }
+  ]
+}

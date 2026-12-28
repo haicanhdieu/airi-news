@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-29",
+  "languages": {
+    "vi": {
+      "stories": 13,
+      "rewritten": 5,
+      "dropped": []
+    }
+  },
+  "made_at": "2026-12-28T22:09:48.796Z",
+  "sources_read": 23,
+  "sources_failed": [],
+  "considered": 36,
+  "chosen": 13,
+  "ai": {
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "by": [
+      "local agent"
+    ]
+  }
+}
