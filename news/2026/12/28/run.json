@@ -2,18 +2,41 @@
   "date": "2026-12-28",
   "languages": {
     "vi": {
-      "stories": 5,
-      "rewritten": 0,
-      "dropped": []
+      "stories": 12,
+      "rewritten": 4,
+      "dropped": [
+        {
+          "id": "2026-12-28-334762da",
+          "title": "When can you retire a signing algorithm?",
+          "why": [
+            "copilot gave no usable answer after 3 tries: \"2026-12-28-334762da\": the body has 734 words, and 400 is the limit"
+          ]
+        },
+        {
+          "id": "2026-12-28-2d54e212",
+          "title": "Cloudflare Radar 2026: Bots Outnumber Humans, Claude Tops Agentic Requests, and PQ-TLS Reaches 73%",
+          "why": [
+            "Rewrite the sentence containing 'theo khi lưu lượng' because it is hard to follow.",
+            "Remove or rephrase 'an ninh mạng đang chi phối lưu lượng Internet' because cybersecurity is not stated as such by the source."
+          ]
+        },
+        {
+          "id": "2026-12-28-f42000d1",
+          "title": "Google Enhances AI-Assisted Android Development with Android CLI and Skills Updates",
+          "why": [
+            "Reword the body’s opening sentence instead of translating the source sentence word for word."
+          ]
+        }
+      ]
     }
   },
-  "made_at": "2026-12-28T01:44:43.151Z",
-  "sources_read": 7,
+  "made_at": "2026-12-28T02:36:07.288Z",
+  "sources_read": 21,
   "sources_failed": [],
-  "considered": 7,
-  "chosen": 5,
+  "considered": 38,
+  "chosen": 15,
   "ai": {
-    "calls": 5,
+    "calls": 29,
     "tokens_in": 0,
     "tokens_out": 0,
     "by": [

@@ -1,63 +1,272 @@
 {
   "date": "2026-12-28",
   "lang": "vi",
-  "made_at": "2026-12-28T01:44:43.151Z",
+  "made_at": "2026-12-28T02:36:07.288Z",
   "topics": {
+    "architecture": "Kiến trúc phần mềm",
     "ai": "AI và công nghệ",
-    "science": "Khoa học"
+    "finance": "Tài chính và thị trường",
+    "economy": "Kinh tế và lãi suất",
+    "science": "Khoa học",
+    "space": "Vũ trụ và vật lý"
   },
   "stories": [
     {
-      "id": "2026-12-28-e5804e63",
-      "topic": "ai",
+      "id": "2026-12-28-acbef71b",
+      "topic": "architecture",
       "mark": "one",
-      "headline": "AI công bố lời chứng minh toán học dài 17 triệu dòng",
-      "summary": "Levent Alpöge đã dùng AI tạo ra lời chứng minh được công bố cho giả thuyết Riemann tổng quát, gồm hơn 17 triệu dòng mã. Các chuyên gia tin lời chứng minh rất có khả năng đúng, nhưng chưa ai hiểu đầy đủ.",
-      "highlight": "Lời chứng minh bằng AI vượt 17 triệu dòng mã nhưng chưa ai hiểu hết.",
-      "why": "Thành tựu này có thể mở ra một kỷ nguyên mới trong khám phá toán học có sự hỗ trợ của AI.",
+      "headline": "OpenTelemetry dễ mất ngữ cảnh khi chuyển tin qua broker",
+      "summary": "OpenTelemetry thường truyền đúng ngữ cảnh qua HTTP và gRPC, nhưng nhiều hệ thống tiêu thụ tin nhắn Kafka hoặc RabbitMQ lại mất trace hoặc baggage. Java và Node.js là hai trường hợp vượt qua kiểm thử mà không cần thay đổi mã.",
+      "highlight": "Năm trong chín cấu hình kiểm thử mất trace, baggage hoặc cả hai khi tiêu thụ tin nhắn qua broker.",
+      "why": "Dữ liệu route hoặc tenant có thể mất mà vẫn không tạo cảnh báo. Việc kiểm tra header giúp đội vận hành phát hiện trace sai và duy trì ngữ cảnh ở nơi cần thiết.",
+      "body": [
+        "OpenTelemetry cung cấp cơ chế truyền ngữ cảnh qua các hệ thống phân tán. Ngữ cảnh gồm thông tin trace để gắn chuỗi các lệnh gọi và baggage để mang dữ liệu như mã thuê bao. Theo CNCF, cơ chế thường hoạt động với HTTP và gRPC, nhưng các bước đi qua Kafka hoặc RabbitMQ dễ gặp lỗi âm thầm.",
+        "Đội ngũ Signadot đã chế tạo một bộ kiểm thử mã nguồn mở để chạy trên Kafka và RabbitMQ. Hệ thống mô phỏng một ứng dụng relay ở 9 cấu hình OpenTelemetry trên 8 ngôn ngữ; ứng dụng nhận tin nhắn rồi gửi tin mới mà không tự xử lý phần header. Họ dùng các broker Kafka 3.9.1 và RabbitMQ 3.13 trong container.",
+        "Trong tổng số 9 cấu hình, 8 cấu hình đưa trace context và baggage vào tin nhắn khi xuất bản. Tuy nhiên, ở 5 cấu hình, phía tiêu thụ mất trace, baggage hoặc cả hai trên ít nhất một broker. Java và Node.js vượt qua mọi trường hợp mà không sửa mã; Go và Rust chỉ đạt nếu ứng dụng tự nối API truyền phát.",
+        "Muốn ngữ cảnh đi qua broker, producer phải ghi ngữ cảnh vào header, consumer phải đọc header và đưa ngữ cảnh thành ngữ cảnh hiện hành trước khi chạy hàm xử lý. Chỉ đọc header là chưa đủ. Trạng thái “new trace” đặc biệt gây nhầm: traceparent vẫn xuất hiện nhưng mang trace ID khác, nên giao diện giám sát có thể trông như hoạt động bình thường.",
+        "Hiện tượng xảy ra chủ yếu vì quy ước ngữ nghĩa của OpenTelemetry khuyến nghị dùng span link thay quan hệ cha-con, đồng thời API của thư viện người dùng có thể điều khiển luồng callback hoặc yêu cầu poll. Python cho thấy sự khác biệt: Pika của RabbitMQ truyền đầy đủ ngữ cảnh qua callback, trong khi confluent-kafka đưa consumer span thành ngữ cảnh hiện hành nhưng chỉ giữ producer như span link, nên bắt đầu trace mới và mất baggage.",
+        "Kết quả khác nhau theo ngôn ngữ và thư viện. .NET mất baggage trên RabbitMQ và Kafka thường giữ trace theo cách thiết kế theo quy ước. Ruby vẫn giữ producer như link với bunny; PHP Kafka chỉ truyền publish nếu gọi producev() kèm headers, còn RabbitMQ không có instrumentation cho php-amqplib. Go cũng cần ứng dụng tự trích xuất và truyền ngữ cảnh.",
+        "Cách sửa chung là trích xuất context từ header rồi kích hoạt nó trước khi hàm xử lý chạy. Với Python confluent-kafka, có thể dùng wrapper để làm việc này. Với Ruby, .NET, PHP và Go, bài viết cung cấp cách nối API riêng. Tuy vậy, ngữ cảnh không nhất thiết phải kích hoạt mọi lúc: với xử lý theo lô, span link vẫn phù hợp; chỉ kích hoạt theo từng tin khi downstream cần baggage để định tuyến hoặc quyết định tenant.",
+        "Người vận hành có thể kiểm tra bằng cách gửi traceparent và baggage đã biết, giữ header khi chạy không instrumentation, rồi quan sát header tại outbound call. Kết quả cho biết trace có tiếp tục, bắt đầu mới hay baggage bị mất. Bộ kiểm thử cũng ghi lại header và kết quả cho 16 tổ hợp protocol, đồng thời cho phép ghim phiên bản thư viện để so sánh sau khi nâng cấp."
+      ],
       "sources": [
         {
-          "name": "ScienceDaily",
+          "name": "CNCF",
           "lang": "en",
-          "time": "2026-12-26T17:47:54.000Z",
-          "title": "AI may have solved one of math’s greatest mysteries, but no human understands the proof",
-          "url": "https://www.sciencedaily.com/releases/2026/12/261220235615.htm"
+          "time": "2026-12-25T12:00:00.000Z",
+          "title": "When OpenTelemetry context survives a message broker, and when it doesn’t",
+          "url": "https://www.cncf.io/blog/2026/12/25/when-opentelemetry-context-survives-a-message-broker-and-when-it-doesnt/",
+          "whole": true,
+          "author": "Joe Horsnell, Signadot",
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
         }
       ]
     },
     {
-      "id": "2026-12-28-4f56072e",
-      "topic": "ai",
+      "id": "2026-12-28-1a2346d7",
+      "topic": "space",
       "mark": "one",
-      "headline": "Người dân Serbia dùng AI để thách thức giới cầm quyền",
-      "summary": "Người dân Serbia đã lưu 3.519 lời khai về biểu tình tại Belgrade, theo dõi tuyên truyền và xây dựng công cụ bầu cử bằng AI. Công nghệ hỗ trợ họ biểu tình và yêu cầu trách nhiệm giải trình.",
-      "highlight": "3.519 lời khai về biểu tình Belgrade được lưu trữ bằng công cụ AI.",
-      "why": "Cách tiếp cận cho thấy công nghệ AI dễ tiếp cận có thể hỗ trợ người dân giám sát quyền lực.",
+      "headline": "James Webb phát hiện quasar xa nhất khi vũ trụ 630 triệu năm tuổi",
+      "summary": "Kính James Webb xác nhận quasar xa nhất từng quan sát, phát sáng cách Big Bang 630 triệu năm. Quasar chứa lỗ đen siêu khổng lồ nặng hàng trăm triệu lần Mặt Trời, khiến kích thước của lỗ đen sơ khai trở thành câu hỏi chưa có câu trả lời.",
+      "highlight": "Quasar xa nhất được phát hiện tồn tại chỉ 630 triệu năm sau Big Bang.",
+      "why": "Thiên thể cho thấy lỗ đen siêu khổng lồ có thể hình thành hoặc phát triển sớm hơn những gì từng được dự đoán.",
+      "body": [
+        "Các nhà thiên văn học đã xác nhận quasar xa nhất từng được quan sát, phát sáng vào thời điểm vũ trụ mới 630 triệu năm sau Big Bang. Theo ScienceDaily, kính James Webb Space Telescope đã quan sát quasar này. Nó chứa một lỗ đen siêu khổng lồ nặng hàng trăm triệu lần Mặt Trời.",
+        "Kích thước bất thường của lỗ đen gợi ý rằng các lỗ đen sơ khai có thể đã tăng trưởng với tốc độ khó tin, hoặc chúng đã bắt đầu với khối lượng lớn hơn dự kiến."
+      ],
       "sources": [
         {
-          "name": "Global Voices",
+          "name": "ScienceDaily",
           "lang": "en",
-          "time": "2026-12-27T07:21:26.000Z",
-          "title": "AI race and a new alternative for democracy: A Serbian story",
-          "url": "https://globalvoices.org/2026/12/27/ai-race-and-a-new-alternative-for-democracy-a-serbian-story/"
+          "time": "2026-12-26T10:08:27.000Z",
+          "title": "James Webb spots a monster black hole from the dawn of time",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261214215237.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-dd405041",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "Netflix hợp nhất hạ tầng suy luận AI trên một nền tảng",
+      "summary": "Tại QCon AI New York 2026, Rajat Shah và Fan Yang cho biết Netflix đã hợp nhất suy luận ML trong năm năm. Nền tảng duy nhất hiện phục vụ khoảng 1 triệu yêu cầu mỗi giây cho hơn 300 mô hình.",
+      "highlight": "Nền tảng suy luận thống nhất của Netflix phục vụ 1 triệu yêu cầu mỗi giây cho hơn 300 mô hình.",
+      "why": "Mô hình kiến trúc cho thấy cách một quy mô sử dụng AI lớn có thể chuyển sang hạ tầng suy luận thống nhất.",
+      "body": [
+        "Tại QCon AI New York 2026, Rajat Shah và Fan Yang của Netflix mô tả quá trình hợp nhất suy luận ML trong năm năm. Hệ thống mới phục vụ khoảng 1 triệu yêu cầu mỗi giây và hỗ trợ hơn 300 mô hình.",
+        "Netflix đã chuyển suy luận ra khỏi JVM, thay bộ định tuyến Switchboard bằng Lightbulb và bổ sung backend Kubernetes cho mô hình quá lớn để chạy trên một node tám GPU."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-26T20:19:00.000Z",
+          "title": "Netflix at QCon AI NY 2026: One Infrastructure, Every Model",
+          "url": "https://www.infoq.com/news/2026/12/netflix-ml-inference-platform/",
+          "whole": false,
+          "author": "Andrew Hoblitzell"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-d317a812",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "OpenEverest v2 biến Kubernetes thành nền tảng DBaaS linh hoạt",
+      "summary": "OpenEverest, dự án mã nguồn mở mới được CNCF nhận làm Sandbox, giúp doanh nghiệp tự xây dựng dịch vụ cơ sở dữ liệu trên Kubernetes. Phiên bản v2 tách phần đặc thù của từng công cụ ra khỏi lõi, làm giảm phụ thuộc và dễ mở rộng.",
+      "highlight": "OpenEverest v2 tách Provider khỏi lõi để công cụ cơ sở dữ liệu độc lập phát hành tính năng và bản vá.",
+      "why": "Dự án giúp nhóm kỹ thuật tự phục vụ cơ sở dữ liệu trên Kubernetes mà không phải học cùng một cấu trúc duy nhất cho mọi công cụ. Kiến trúc mô-đun cũng hạn chế việc các thay đổi của một công cụ làm gián đoạn hoặc buộc nâng cấp toàn bộ hệ thống.",
+      "body": [
+        "CNCF giới thiệu OpenEverest là lớp phần mềm mã nguồn mở để quản lý và cấp phát cơ sở dữ liệu trên mọi cụm Kubernetes. Dự án theo giấy phép Apache 2.0, hướng tới người muốn có toàn quyền kiểm soát thay vì dùng dịch vụ cơ sở dữ liệu hoàn toàn quản lý của nhà cung cấp đám mây. Những lợi thế của DBaaS tự quản lý gồm giảm chi phí vận hành, chủ động bảo mật, mở rộng quy mô và tránh bị khóa vào một nhà cung cấp.",
+        "Tuy nhiên, bài viết của CNCF thừa nhận việc xây hệ thống từ đầu là phức tạp. Kubernetes có khả năng tự động hóa mạnh nhưng ban đầu chủ yếu phục vụ tài nguyên không lưu trạng thái, trong khi cơ sở dữ liệu là trạng thái bền vững. Các trình điều khiển cơ sở dữ liệu có thể tự động triển khai, mở rộng và sửa chữa cụm, nhưng cấu hình cho MySQL, PostgreSQL hay MongoDB lại khác nhau ở nhiều khía cạnh, từ tham số máy chủ và cân bằng tải đến sao lưu, khôi phục và giám sát.",
+        "OpenEverest bắt đầu là Percona Everest, sau đó phát triển thành nền tảng thống nhất trên ba hệ quản trị cơ sở dữ liệu. Phiên bản 1 dùng tài nguyên tùy chỉnh chung DatabaseCluster và dịch sang tài nguyên riêng của từng công cụ. Theo CNCF, thiết kế này đơn giản để dùng nhưng khó mở rộng: tính năng mới có thể buộc thay đổi nhiều thành phần cùng lúc, còn lỗi hoặc bản vá của một công cụ có thể kéo theo phát hành mới cho toàn nền tảng.",
+        "Phiên bản 2 chuyển sang mô hình Provider. Instance chung mô tả các thành phần giống nhau như cấu trúc hệ thống, lưu trữ và tài nguyên, còn logic riêng nằm trong Provider riêng cho từng công cụ. Provider phiên dịch Instance thành tài nguyên của trình điều khiển gốc, cung cấp tham số chuyên biệt và tạo biểu mẫu giao diện từ sơ đồ UI bằng YAML, nên mở rộng cho công cụ mới không còn cần viết mã giao diện.",
+        "OpenEverest tách thêm công cụ sao lưu, kho lưu trữ và hệ giám sát thành các thành phần cắm thêm. Người dùng có thể tạo cơ sở dữ liệu qua giao diện, API hoặc GitOps bằng Argo CD, Flux hoặc kubectl. Provider kiểm tra và đồng bộ thay đổi, từ chối thông số không hợp lệ, rồi trình điều khiển cơ sở dữ liệu thực hiện chạy và vận hành cụm.",
+        "Nhóm phát triển cho biết mục tiêu dài hạn là mở rộng mô hình này sang lưu trữ đối tượng, phục vụ mô hình ngôn ngữ lớn, hàng đợi tin nhắn và các tính năng như công cụ truy vấn, di chuyển dữ liệu hoặc trợ lý AI. Extension Hub hiện liệt kê 16 Provider, trong đó có CloudNativePG và KServe, cùng plugin và tích hợp bên ngoài. CNCF cho rằng một cụm Kubernetes hoạt động và một lệnh cài đặt là điểm khởi đầu để tự vận hành DBaaS."
+      ],
+      "sources": [
+        {
+          "name": "CNCF",
+          "lang": "en",
+          "time": "2026-12-24T20:24:41.000Z",
+          "title": "How to build your own DBaaS",
+          "url": "https://www.cncf.io/blog/2026/12/24/how-to-build-your-own-dbaas/",
+          "whole": true,
+          "author": "Diogo Recharte, Founding Engineer, Solanica and Marcin Gwozdz Head of GTM, Solanica",
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-ad4b2a0c",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Muối thay thế ít được dùng dù có thể hỗ trợ hạ huyết áp",
+      "summary": "Các nhà nghiên cứu cho biết đổi sang muối thay thế có thể giúp kiểm soát huyết áp. Tuy nhiên, tỷ lệ người trưởng thành Mỹ sử dụng loại muối này chỉ đạt 2,5% vào năm 2020, cho thấy tiềm năng lợi ích tim mạch chưa được khai thác rộng rãi.",
+      "highlight": "Tỷ lệ người trưởng thành Mỹ dùng muối thay thế chỉ 2,5% vào năm 2020.",
+      "why": "Việc ít người dùng muối thay thế có thể làm giảm cơ hội áp dụng một giải pháp đơn giản để hỗ trợ kiểm soát huyết áp.",
+      "body": [
+        "Theo ScienceDaily, một thay đổi đơn giản là dùng muối thay thế thay cho muối ăn thông thường có thể giúp nhiều người kiểm soát huyết áp tốt hơn. Các nhà nghiên cứu ghi nhận tỷ lệ người trưởng thành tại Mỹ sử dụng muối thay thế giảm chỉ còn 2,5% vào năm 2020, dù loại muối này được cho là có thể mang lại lợi ích về tim mạch."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-27T16:03:59.000Z",
+          "title": "Hardly anyone uses this surprisingly simple way to lower blood pressure",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261221080327.htm",
+          "whole": false
         }
       ]
     },
     {
       "id": "2026-12-28-f899bc7e",
-      "topic": "science",
+      "topic": "space",
       "mark": "one",
-      "headline": "Mặt Trăng có thể lưu dấu vụ nổ sao 100 triệu năm",
-      "summary": "Mặt Trăng có thể chứa dấu vết của vụ nổ sao trải dài hơn 100 triệu năm. Các nhà nghiên cứu tại University of Hawai‘i đã dùng mô hình toán để phân tích vụ va chạm thiên thạch và phân bố bụi sao dưới bề mặt.",
-      "highlight": "Mô hình cho thấy Mặt Trăng có thể lưu dấu sao nổ suốt hơn 100 triệu năm.",
-      "why": "Mô hình đã dự đoán chính xác vật liệu trong mẫu Mặt Trăng thu thập trong sứ mệnh Apollo.",
+      "headline": "Mặt Trăng có thể lưu dấu 100 triệu năm sao nổ",
+      "summary": "Nghiên cứu của Đại học Hawai‘i mô hình hóa cách va chạm thiên thạch trộn lẫn và chôn vùi bụi sao phóng xạ trên Mặt Trăng. Mô hình đã dự đoán chính xác phân bố dấu vết từ vụ nổ sao cổ đại trong mẫu Apollo.",
+      "highlight": "Mẫu Apollo cho phép mô hình mới tái tạo chính xác dấu vết sao nổ dưới bề mặt Mặt Trăng.",
+      "why": "Dữ liệu này có thể giúp các nhà nghiên cứu truy tìm lịch sử siêu tân tinh qua hồ sơ vật chất trên Mặt Trăng.",
+      "body": [
+        "Bề mặt Mặt Trăng có thể chứa dấu vết của các vụ nổ sao kéo dài 100 triệu năm hoặc hơn. Các nhà nghiên cứu tại Đại học Hawai‘i cho rằng hàng tỷ thiên thạch đã va chạm với mặt trăng, làm trộn lẫn và chôn vùi bụi sao phóng xạ do siêu tân tinh xa xôi gửi đến.",
+        "Nhóm nghiên cứu đã phát triển một mô hình toán học để giải mã cách các vụ va chạm này phân bố vật chất dưới bề mặt. Mô hình được thử nghiệm đối chiếu với mẫu vật thu thập trong các sứ mệnh Apollo của NASA.",
+        "Theo kết quả công bố, mô hình dự đoán chính xác cách những phần dư còn lại của vụ nổ sao cổ đại phân bố dưới mặt Mặt Trăng, cho thấy bề mặt địa thiên thể này có thể đóng vai trò như hồ sơ lưu trữ thiên văn."
+      ],
       "sources": [
         {
           "name": "ScienceDaily",
           "lang": "en",
           "time": "2026-12-27T15:12:28.000Z",
           "title": "The Moon may be hiding 100 million years of exploding stars",
-          "url": "https://www.sciencedaily.com/releases/2026/12/261213035446.htm"
+          "url": "https://www.sciencedaily.com/releases/2026/12/261213035446.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-74775371",
+      "topic": "finance",
+      "mark": "one",
+      "headline": "Fed giữ mức yêu cầu vốn bổ sung đến hết năm 2027",
+      "summary": "Cục Dự trữ Liên bang Mỹ giữ mức yêu cầu vốn bổ sung cho các ngân hàng lớn và phức tạp nhất ở mức năm 2026 đến 31 tháng 12 năm 2027. Quy định mới có hiệu lực từ 1 tháng 1 năm 2028.",
+      "highlight": "Các ngân hàng lớn nhất Mỹ giữ mức yêu cầu vốn bổ sung năm 2026 đến hết năm 2027.",
+      "why": "Người đọc có thể biết thời gian ngân hàng lớn duy trì mức vốn hiện hành và khi quy định sửa đổi bắt đầu áp dụng.",
+      "body": [
+        "Ngày 21 tháng 12 năm 2026, Hội đồng Thống đốc Cục Dự trữ Liên bang Mỹ công bố sẽ duy trì mức yêu cầu vốn bổ sung đối với các ngân hàng lớn và phức tạp nhất ở mức năm 2026 cho đến hết ngày 31 tháng 12 năm 2027.",
+        "Những thay đổi đối với yêu cầu vốn này đã được hoàn tất trong tháng 12, nhưng sẽ không có hiệu lực cho đến 1 tháng 1 năm 2028, sau khi quy tắc cuối cùng có liên quan chính thức được ban hành.",
+        "Fed cho biết hành động này nhằm tránh biến động không cần thiết trong các yêu cầu vốn. Thông báo công bố lúc 4 giờ chiều theo giờ miền Đông và kèm hai tài liệu đính kèm dạng PDF."
+      ],
+      "sources": [
+        {
+          "name": "Federal Reserve",
+          "lang": "en",
+          "time": "2026-12-21T21:00:00.000Z",
+          "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261221a.htm",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-0badfc75",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Bông hoa 100 triệu năm tuổi ẩn trong mẫu đá 130 năm",
+      "summary": "Nhà khoa học phát hiện bông hoa niên đại 100 triệu năm, với tên Tomlinsoniella pedicellata, trong một mẫu đá thu thập hơn 130 năm trước. Phát hiện ngoài ý muốn nhờ công nghệ quét tia X tiên tiến.",
+      "highlight": "Mẫu bông hoa Tomlinsoniella pedicellata 100 triệu năm tuổi được phát hiện bằng quét tia X.",
+      "why": "Phát hiện cho thấy công nghệ quét hiện đại có thể lộ ra các mẫu hóa thạch nhỏ còn ẩn trong vật phẩm cũ.",
+      "body": [
+        "Vật thể là một bông hoa thu nhỏ đã nở trong thời kỳ khủng long, ẩn trong mẫu đá thuộc một viện bảo tàng được thu thập hơn 130 năm trước. Tên hóa thạch chính thức là Tomlinsoniella pedicellata.",
+        "Các nhà khoa học đã vô tình phát hiện hóa thạch này trong quá trình dùng công nghệ quét tia X tiên tiến. Mẫu vật được bảo tồn đáng kể với niên đại khoảng 100 triệu năm."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-26T04:28:36.000Z",
+          "title": "Scientists accidentally discover a 100-million-year-old flower hidden inside a rock",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261216074035.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-9bddb029",
+      "topic": "finance",
+      "mark": "one",
+      "headline": "Nới quy định eSLR giúp dealer GSIB mở rộng vị thế kho bạc",
+      "summary": "Các đại lý thuộc 6 ngân hàng GSIB tại Mỹ đã tăng đáng kể vị thế trái phiếu kho bạc sau khi quy định eSLR được nới lỏng từ đầu 2026. Nhóm vốn đệm thấp nhất ghi nhận mức tăng mạnh nhất, trong khi hoạt động repo hầu như đi ngang do nhu cầu tài trợ yếu.",
+      "highlight": "Từ đầu 2026, vị thế kho bạc của dealer GSIB tăng từ khoảng 600 tỷ USD lên hơn 700 tỷ USD.",
+      "why": "Dữ liệu cho thấy nới đòn bẩy có thể tăng khả năng cung cấp thanh khoản, nhưng chưa làm tăng repo do nhu cầu tài trợ thị trường đang yếu.",
+      "body": [
+        "Từ ngày 1 tháng 1 năm 2026, các cơ quan quản lý ngân hàng liên bang Mỹ cho phép các ngân hàng có ý nghĩa hệ thống toàn cầu (GSIB) áp dụng quy định eSLR sửa đổi. Tỷ lệ đòn bẩy bổ sung (eSLR) là yêu cầu vốn dựa trên quy mô tổng tài sản và khoản nợ, không tính rủi ro; trái phiếu kho bạc vì thế được tính tương đương tài sản rủi ro hơn. Quy tắc cũ yêu cầu vốn chủ sở hữu cấp 1 tối thiểu 3% tổng mức rủi ro đòn bẩy, cộng thêm 2% cho GSIB.",
+        "Modification thay lớp đệm bổ sung bằng một nửa mức trích nộp GSIB theo khung phương pháp 1, làm giảm đáng kể yêu cầu vốn. Nghiên cứu của Cục Dự trữ Liên bang cho rằng mục tiêu là biến eSLR chủ yếu thành quy định dự phòng đối với yêu cầu vốn theo rủi ro, thay vì trở thành rào cản hoạt động cấp vốn, và mở thêm sức chứa cho các vị thế kho bạc cùng tài trợ repo.",
+        "Từ tháng 1 đến cuối tháng 4, tổng vị thế kho bạc dài của dealer thuộc GSIB trong mẫu tăng từ khoảng 600 tỷ USD lên hơn 700 tỷ USD. Tăng trưởng tập trung ở các công ty duy trì mức đệm eSLR thấp nhất trong 24 tháng trước khi quy tắc thay đổi. Các nhà nghiên cứu cho rằng dealer đã tận dụng khoảng trống vốn được giải phóng, còn các công ty ít bị ràng buộc hơn không tăng tương ứng.",
+        "Nhóm nghiên cứu gồm Atman Mohanty, Lubomir Petrasek, Zack Saravay và Martin Waibel phân tích dữ liệu hàng tuần từ 6 đại lý GSIB trong giai đoạn từ 1 tháng 10 năm 2025 đến 26 tháng 4 năm 2026. Mỗi đại lý trung bình nắm giữ 100 tỷ USD trái phiếu kho bạc và 280 tỷ USD reverse repo. Phân tích khác biệt qua thời gian cho thấy nhóm đệm thấp tăng vị thế đáng kể, nhưng không ghi nhận thay đổi đáng kể về khối lượng mua hoặc bán, trong khi chênh lệch họ thu từ giao dịch khách hàng giảm xuống.",
+        "Tại sao vị thế tăng lại chưa làm khối lượng repo tăng tương ứng: bài nghiên cứu cho thấy nhu cầu vay repo suy yếu trong quý 1. Hoạt động mua-bán chênh lệch giữa tiền mặt và hợp đồng tương lai giảm, đồng thời chênh lệch lãi suất repo đi xuống. Giới phân tích không tìm thấy tác động khác biệt đáng kể của quy tắc đối với khối lượng repo của các đại lý, dù vị thế kho bạc dài tăng. Họ cho rằng thanh toán repo tập trung có thể giúp tăng khả năng bù trừ số dư bảng cân đối.",
+        "Dealer cũng tăng vị thế bán kỳ hạn trái phiếu kho bạc để phòng ngừa rủi ro lãi suất, cho thấy họ mở rộng vai trò làm thị trường thay vì đơn thuần mua giữ. Tuy nhiên, hoạt động này vẫn chịu giới hạn rủi ro nội bộ và các ràng buộc khác ngoài eSLR. Nếu nhu cầu repo tăng trở lại, bài nghiên cứu cho rằng sức chứa vốn được tạo ra có thể cho phép reverse repo mở rộng tương ứng."
+      ],
+      "sources": [
+        {
+          "name": "Federal Reserve (FEDS Notes)",
+          "lang": "en",
+          "time": "2026-12-22T19:30:00.000Z",
+          "title": "FEDS Note: Dealers' Treasury Market Activity and eSLR Rule Modification",
+          "url": "https://www.federalreserve.gov/econres/notes/feds-notes/dealers-treasury-market-activity-and-eslr-rule-modification-20261222.html",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-05ebc600",
+      "topic": "economy",
+      "mark": "one",
+      "headline": "Tài sản cổ phiếu ít thúc đẩy chi tiêu, chủ yếu làm “đệm” tài chính",
+      "summary": "Nghiên cứu của Federal Reserve cho thấy gia đình giàu cổ phiếu chi tiêu nhiều hơn, nhưng không tăng chi tiêu sau thị trường tăng. Họ có xu hướng dùng cổ phiếu để mua xe không vay, thay vì vay tín dụng đắt đỏ.",
+      "highlight": "Tài sản cổ phiếu giúp gia đình mua xe không vay vào lúc tín dụng đắt, thay vì tạo ra đợt tăng chi tiêu mạnh.",
+      "why": "Kết quả gợi ý khả năng gia đình chuyển lãi cổ phiếu thành chi tiêu cận biên ở nhóm giàu là nhỏ, nhưng dữ liệu vẫn chưa thể xác định vì sao hay mức độ ảnh hưởng chính xác.",
+      "body": [
+        "Sinem Hacıoğlu Hoke, trong FEDS Notes công bố ngày 23-12-2026, kết luận rằng tài sản cổ phiếu dường như hoạt động nhiều như “đệm” tài chính hơn là động lực thúc đẩy chi tiêu. Hai kết luận chính là gia đình giàu cổ phiếu chi tiêu nhiều hơn gia đình tương đồng, nhưng mức chi tiêu của họ sau các đợt tăng chứng khoán không tăng nhanh hơn nhóm khác. Cổ phiếu và tài sản cổ phiếu là vốn gia đình nắm giữ qua thị trường, trong khi lãi vốn thực hiện là khoản lãi đã bán hoặc nhận hiện thực từ tài sản này.",
+        "Nghiên cứu dựa trên Khảo sát Tài chính Người tiêu dùng, dữ liệu khảo sát ba năm một lần cho phép quan sát thu nhập, tài sản cổ phiếu và khoản mua xe. Trong khảo sát 2025, gia đình lần đầu tự báo tổng chi tiêu trong năm trước. Phân tích đối chiếu theo thu nhập, tài sản khác và đặc điểm nhân khẩu học cho thấy nhóm giàu cổ phiếu nhất chi tiêu khoảng 41.000 USD mỗi năm nhiều hơn nửa dưới, chủ yếu ở ăn ngoài và nghỉ dưỡng, vốn chiếm khoảng một phần năm của chênh lệch.",
+        "Khi S&P 500 tăng 57% từ đầu 2021 đến cuối 2024, nhóm 10% giàu cổ phiếu nhất không có xu hướng báo chi tiêu tăng nhiều hơn các nhóm khác. Tỷ lệ họ sở hữu xe mới gần đây cũng không thay đổi đáng kể so với 2019 và 2022. Ngược lại, tỷ lệ gia đình nửa dưới nói chi tiêu vượt thu nhập tăng từ khoảng 19% năm 2019 lên 29% năm 2025, phản ánh sức ép tài chính tập trung ở nhóm thu nhập và tài sản thấp.",
+        "Trong khảo sát 2025, các cổ đông có lãi vốn thực hiện năm 2024 — khi S&P 500 tăng 23% — có tỷ lệ sở hữu xe mới không còn nợ vay cao hơn khoảng 7 điểm phần trăm so với cổ đông tương đương không có lãi vốn. Tỷ lệ này chỉ khoảng 3% ở nhóm không có lãi vốn. Không có khác biệt tương tự ở xe mua trả góp hoặc thuê tài chính, và khoảng cách ôtô không vay không rõ ràng trong 2019 và 2022. Kết quả phù hợp với việc gia đình dùng tài sản thay cho tín dụng đắt khi mua xe.",
+        "Tác giả cũng phân tích dữ liệu mua hàng của Numerator, qua mã ZIP để ước lượng tài sản cổ phiếu từ thu nhập cổ tức. Chi tiêu của hộ gia đình ở 10% mã ZIP giàu cổ phiếu tăng khoảng một phần ba giữa 2019 và 2025, thấp hơn một chút so với nhóm khác, dù tài sản cổ phiếu ước tính đã tăng hơn hai lần. Sau 2022, chi tiêu ăn ngoài và tổng chi tiêu có tăng sau thị trường tăng, nhưng gần theo xu hướng lịch sử hơn là phản ứng đột biến. Điều này chưa đủ để khẳng định tác động nhân quả vì dữ liệu đánh giá tài sản theo khu vực, bỏ sót xe, du lịch, cải thiện nhà và dịch vụ, đồng thời khảo sát mới chỉ phần nào ghi nhận lãi thực hiện và lãi trên giấy."
+      ],
+      "sources": [
+        {
+          "name": "Federal Reserve (FEDS Notes)",
+          "lang": "en",
+          "time": "2026-12-23T20:35:00.000Z",
+          "title": "FEDS Note: Cushion, Not Spree? Stock Market Wealth and Household Spending",
+          "url": "https://www.federalreserve.gov/econres/notes/feds-notes/cushion-not-spree-stock-market-wealth-and-household-spending-20261223.html",
+          "whole": true
         }
       ]
     },
@@ -66,34 +275,43 @@
       "topic": "science",
       "mark": "one",
       "headline": "Lớp phủ lấy cảm hứng từ da người chống cháy và thấm nước",
-      "summary": "Các nhà nghiên cứu đã tạo một lớp phủ chống thấm nước và ngăn cháy, lấy cảm hứng từ da người. Vật liệu phun có thể giảm nhiệt độ và làm chậm sự lan rộng của hỏa hoạn trên nhiều loại vật liệu.",
-      "highlight": "Lớp phủ mới chống thấm nước, giảm nhiệt và làm chậm hỏa hoạn.",
-      "why": "Vật liệu có thể được dùng cho vải, bìa cứng và thiết bị linh hoạt.",
+      "summary": "Các nhà nghiên cứu đã tạo lớp phủ dạng xịt chống cháy, chống thấm nước và bền. Vật liệu có thể làm chậm lửa lan, giảm nhiệt thoát ra trên nhiều loại vật dụng.",
+      "highlight": "Lớp phủ bền có thể làm chậm cháy lan và chống thấm nước.",
+      "why": "Lớp vật liệu này có thể hỗ trợ bảo vệ nhiều loại sản phẩm trước cháy và nước.",
+      "body": [
+        "Các nhà nghiên cứu cho biết họ đã thiết kế vật liệu lấy cảm hứng từ da người, có khả năng chống thấm nước và chống cháy. Lớp phủ dạng xịt được mô tả là bền, giúp giảm đáng kể lượng nhiệt thoát ra và làm chậm sự phát triển của đám cháy. Công nghệ này có thể được dùng cho vải, bìa cứng và thiết bị linh hoạt."
+      ],
       "sources": [
         {
           "name": "ScienceDaily",
           "lang": "en",
           "time": "2026-12-27T11:04:16.000Z",
           "title": "Human skin inspires an ingenious new coating that fights fire and repels water",
-          "url": "https://www.sciencedaily.com/releases/2026/12/261220235618.htm"
+          "url": "https://www.sciencedaily.com/releases/2026/12/261220235618.htm",
+          "whole": false
         }
       ]
     },
     {
-      "id": "2026-12-28-0ab32b92",
-      "topic": "science",
+      "id": "2026-12-28-e3715b8d",
+      "topic": "ai",
       "mark": "one",
-      "headline": "Xác ướp bán trực tuyến có thể chứa nguy cơ sức khỏe",
-      "summary": "Các nhà khoa học cảnh báo xác ướp được bán trực tuyến có thể mang theo bào tử nấm nguy hiểm và hóa chất ướp xác độc hại. Biện pháp an toàn không đầy đủ cùng quy trình vận chuyển quốc tế phần lớn không được quản lý có thể khiến công chúng vô tình tiếp xúc.",
-      "highlight": "Xác ướp bán trực tuyến có thể tiềm ẩn bào tử nấm nguy hiểm và hóa chất ướp xác độc hại.",
-      "why": "Người mua có thể gặp rủi ro sức khỏe do những nguy cơ tiềm ẩn khi biện pháp an toàn và vận chuyển chưa được quản lý đầy đủ.",
+      "headline": "Nghiên cứu cho thấy kiểu dữ liệu tĩnh không nâng pass rate",
+      "summary": "Evil Martians công bố nghiên cứu thực nghiệm cho rằng kiểu dữ liệu tĩnh có thể không làm thay đổi khả năng tác tử mã hóa giải quyết bài toán. Kết luận do Bruno Couriol ghi lại, nhưng mới chỉ gắn với các mẫu được nghiên cứu.",
+      "highlight": "Kiểu dữ liệu tĩnh có thể không làm thay đổi tỷ lệ tác tử giải được bài toán.",
+      "why": "Kết quả này khuyến khích đội phát triển đánh giá công cụ dựa trên bằng chứng thay vì giả định.",
+      "body": [
+        "Evil Martians cho biết một nghiên cứu thực nghiệm kết luận kiểu dữ liệu tĩnh có thể không ảnh hưởng đến tỷ lệ tác tử lập trình giải được bài toán, hay pass rate. Kết luận này có thể hoặc không thể áp dụng ngoài các mẫu được nghiên cứu, nhưng khuyến khích nhà phát triển đối chiếu giả định về tác tử lập trình với bằng chứng hiện có. Bruno Couriol là người viết bài tóm tắt trên InfoQ."
+      ],
       "sources": [
         {
-          "name": "ScienceDaily",
+          "name": "InfoQ",
           "lang": "en",
-          "time": "2026-12-27T15:58:36.000Z",
-          "title": "The mummy’s curse may be real, but it’s not supernatural",
-          "url": "https://www.sciencedaily.com/releases/2026/12/261215075915.htm"
+          "time": "2026-12-27T00:40:00.000Z",
+          "title": "Evil Martians Study Finds Static Types Do Not Help Agents Solve More Coding Problems",
+          "url": "https://www.infoq.com/news/2026/12/types-make-agents-no-better/",
+          "whole": false,
+          "author": "Bruno Couriol"
         }
       ]
     }
