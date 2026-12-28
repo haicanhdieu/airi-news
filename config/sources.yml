@@ -67,6 +67,32 @@ sources:
     topics: [ architecture, cloud ]
     active: true
 
+  # The site's footer puts the website under CC BY 3.0.
+  - id: debezium
+    name: Debezium
+    feed: https://debezium.io/blog.atom
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: feed
+    licence: { name: CC BY 3.0, url: "https://creativecommons.org/licenses/by/3.0/" }
+    max_stories: 1
+    topics: [ architecture, cloud ]
+    active: true
+
+  # The site is under CC BY 3.0 unless a page says otherwise. It has about one post a year.
+  - id: kleppmann
+    name: Martin Kleppmann
+    feed: https://feeds.feedburner.com/martinkl
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: feed
+    licence: { name: CC BY 3.0, url: "https://creativecommons.org/licenses/by/3.0/" }
+    max_stories: 1
+    topics: [ architecture ]
+    active: true
+
   # arXiv lets anyone reuse titles and abstracts. The feed is empty on weekends.
   - id: arxiv-software
     name: arXiv
