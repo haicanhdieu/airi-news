@@ -6,9 +6,12 @@ timezone: Asia/Ho_Chi_Minh
 ready_by: "06:00" # 06:00, 07:00 or 08:00
 days: [ mon, tue, wed, thu, fri, sat, sun ]
 
-max_stories: 12 # for the whole day
+max_stories: 15 # the most for the whole day
+aim_stories: 10 # the fewest you want. On a quiet day, topics may go over their own limits to get there
 min_stories: 3 # with fewer than this, no edition is made
 hours_back: 36 # how far back to look for stories
+quiet_days_back: 7 # a source with little news in that time may also bring older stories from this many days
+min_per_source: 4 # up to this many stories per source
 max_candidates: 120 # how many feed items the AI chooses from; lower it for a small local model
 
 pull_request:

@@ -8,7 +8,7 @@ import { parse, stringify } from 'yaml';
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'news-test-'));
-export const rss = (items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>${items.map((i) => `<item><title><![CDATA[${i.title}]]></title><link>${i.url}</link><pubDate>${new Date(Date.now() - i.ago * 36e5).toUTCString()}</pubDate><description><![CDATA[${i.text}]]></description></item>`).join('')}</channel></rss>`;
+export const rss = (items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>${items.map((i) => `<item><title><![CDATA[${i.title}]]></title><link>${i.url}</link><pubDate>${new Date(Date.now() - i.ago * 36e5).toUTCString()}</pubDate><description><![CDATA[${i.text}]]></description>${i.full ? `<content:encoded><![CDATA[${i.full}]]></content:encoded>` : ''}</item>`).join('')}</channel></rss>`;
 
 export const ITEMS = {
   a: [
@@ -42,15 +42,16 @@ export function fakeAi(prompt, { mistake = true } = {}) {
   }
   if (prompt.includes('You check a news page')) return { stories: json.map((s) => ({ id: s.id, ok: true, problems: [] })) };
   const again = prompt.includes('An earlier version was sent back');
-  return { stories: json.map((s, n) => ({ id: s.id, headline: `Tin ${n + 1}`, summary: mistake && !again && n === 0 ? 'Cảng đã đổi 999 cần cẩu.' : 'Cảng đang chạy thử.', highlight: 'Một điều đáng nhớ.', why: 'Lý do.', disagree: [] })) };
+  return { stories: json.map((s, n) => ({ id: s.id, headline: `Tin ${n + 1}`, body: s.sources.some((x) => x.whole_article) ? Array.from({ length: 4 }, () => 'Đây là một đoạn nói về nội dung chính của bài. '.repeat(5).trim()) : ['Cảng đang chạy thử, và đây là nội dung chính.'], summary: mistake && !again && n === 0 ? 'Cảng đã đổi 999 cần cẩu.' : 'Cảng đang chạy thử.', highlight: 'Một điều đáng nhớ.', why: 'Lý do.', disagree: [] })) };
 }
 
 /** A copy of the settings in its own folder, with feeds that point to this machine. */
-export function project(feeds, { llm, site } = {}) {
+export function project(feeds, { llm, site, sources } = {}) {
   const root = tmp();
   fs.cpSync(path.join(REPO, 'config'), path.join(root, 'config'), { recursive: true }); fs.cpSync(path.join(REPO, 'prompts'), path.join(root, 'prompts'), { recursive: true });
   const edit = (n, f) => { const p = path.join(root, 'config', n); const d = parse(fs.readFileSync(p, 'utf8')); f(d); fs.writeFileSync(p, stringify(d)); };
-  edit('sources.yml', (d) => { d.sources = Object.entries(feeds).map(([id, feed]) => ({ id, name: `Source ${id.toUpperCase()}`, feed, lang: 'en', terms: 'cleared', active: true })); });
+  edit('sources.yml', (d) => { d.sources = Object.entries(feeds).map(([id, feed]) => ({ id, name: `Source ${id.toUpperCase()}`, feed, lang: 'en', terms: 'cleared', active: true, ...sources?.[id] })); });
+  edit('topics.yml', (d) => { d.topics = ['ai', 'climate', 'science'].map((id) => ({ ...d.topics.find((t) => t.id === id), max_stories: 3 })); });
   if (llm) edit('llm.yml', (d) => { d.use = 'test'; d.profiles.test = llm; });
   if (site) edit('site.yml', (d) => Object.assign(d, site));
   return root;

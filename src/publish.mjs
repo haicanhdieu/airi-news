@@ -14,15 +14,33 @@ export function prText(cfg, date) {
   const body = [`${e.stories.length} stories for ${date}, in ${langs.join(', ')}. Merging adds them to the site's news files.`, ''];
   for (const [t, name] of Object.entries(e.topics)) {
     body.push(`### ${md(name)}`, '');
-    for (const s of e.stories.filter((x) => x.topic === t)) body.push(`- **${md(s.headline)}** (${marks[s.mark]})`, `  ${md(s.summary)}`, `  ${s.sources.map((x) => `[${md(x.name)}](<${x.url.replace(/[<>\s]/g, encodeURIComponent)}>)`).join(', ')}`);
+    for (const s of e.stories.filter((x) => x.topic === t)) body.push(`- **${md(s.headline)}** (${marks[s.mark]})`, `  ${md(s.summary)}`, ...s.sources.map((x) => `  From ${md(x.name)}${x.whole ? '' : ' (summary only)'}: [${md(x.title)}](<${x.url.replace(/[<>\s]/g, encodeURIComponent)}>)`));
     body.push('');
   }
+  if (e.stories.length < (cfg.site.aim_stories ?? 0)) body.push(`Fewer than the ${cfg.site.aim_stories} stories you want: the sources had no more that fits your topics and passed the check.`, '');
   const lost = Object.entries(r.languages).flatMap(([l, x]) => x.dropped.map((d) => `- ${l}: ${md(d.title)}: ${md(d.why.join(' '))}`));
   if (lost.length) body.push('### Left out by the check', '', ...lost, '');
   if (r.sources_failed.length) body.push('### Sources that did not answer', '', ...r.sources_failed.map((f) => `- ${md(f.source)}: ${md(f.why)}`), '');
   const n = Object.values(r.languages).reduce((a, x) => a + x.rewritten, 0);
   body.push('---', '', `Read ${r.considered} items from ${r.sources_read} sources and chose ${r.chosen}. ${n} rewritten after the check. AI: ${md(r.ai.by.join(', ') || 'none')}${r.ai.calls ? `, ${r.ai.calls} calls` : ''}${r.ai.tokens_in ? `, ${r.ai.tokens_in} tokens in and ${r.ai.tokens_out} out` : ''}.`);
   return { title: `News for ${date}: ${e.stories.length} stories`, body: body.join('\n') + '\n' };
+}
+
+/** Brings this folder up to date before a new day: takes in what was merged on GitHub, and leaves unsaved work alone. */
+export function sync(cfg) {
+  const base = cfg.site.pull_request?.base ?? 'main', git = (...a) => execFileSync('git', a, { cwd: cfg.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  git('fetch', 'origin', base);
+  if (git('branch', '--show-current') !== base) return `You are not on ${base}, so nothing was changed here. Stories from the last days may repeat.`;
+  // A day made here stays as untracked files. Once it is merged, the merged copy takes its place.
+  const merged = new Set(git('ls-tree', '-r', '--name-only', `origin/${base}`, '--', 'news').split('\n'));
+  const mine = git('ls-files', '--others', '--exclude-standard', '--', 'news').split('\n').filter((f) => merged.has(f));
+  const keep = fs.mkdtempSync(path.join(os.tmpdir(), 'news-sync-'));
+  for (const f of mine) { fs.mkdirSync(path.dirname(path.join(keep, f)), { recursive: true }); fs.cpSync(path.join(cfg.root, f), path.join(keep, f)); fs.rmSync(path.join(cfg.root, f)); }
+  try { git('merge', '--ff-only', `origin/${base}`); return `Up to date with ${base} on GitHub.`; }
+  catch (e) {
+    for (const f of mine) { fs.mkdirSync(path.dirname(path.join(cfg.root, f)), { recursive: true }); fs.cpSync(path.join(keep, f), path.join(cfg.root, f)); }
+    return `This folder has work of its own, so it was not updated: ${(e.stderr || e.message).trim().split('\n')[0]}`;
+  } finally { fs.rmSync(keep, { recursive: true, force: true }); }
 }
 
 /** Commits only the day's news folder, on its own branch, without touching the files you have open. */

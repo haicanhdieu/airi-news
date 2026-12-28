@@ -40,6 +40,9 @@ export function checkConfig({ topics, sources, site, llm, hidden }) {
     const p = feedProblem(s.feed);
     if (p) bad.push(`sources.yml: the feed of "${s.id}" ${p}`);
     if (!['cleared', 'unchecked'].includes(s.terms)) bad.push(`sources.yml: "${s.id}" needs terms: cleared or unchecked`);
+    if (s.text !== undefined && !['feed', 'page'].includes(s.text)) bad.push(`sources.yml: "${s.id}": text must be feed or page, or left out`);
+    if (s.max_stories !== undefined && !(Number.isInteger(s.max_stories) && s.max_stories > 0)) bad.push(`sources.yml: "${s.id}": max_stories must be a whole number above 0`);
+    if (s.licence !== undefined && !(s.licence?.name && /^https:\/\//.test(s.licence?.url ?? ''))) bad.push(`sources.yml: "${s.id}": licence needs a name and an https url`);
     for (const t of s.topics ?? []) if (!ids.has(t)) bad.push(`sources.yml: "${s.id}" names the unknown topic "${t}"`);
   }
   if (!(sources?.sources ?? []).some((s) => s.active !== false && s.terms === 'cleared')) bad.push('sources.yml: no active source with terms: cleared');
@@ -47,6 +50,8 @@ export function checkConfig({ topics, sources, site, llm, hidden }) {
   for (const l of site?.languages ?? []) if (!/^[a-z]{2}(-[A-Za-z]+)?$/.test(l)) bad.push(`site.yml: "${l}" is not a language code`);
   if (!['neutral', 'simple', 'brief'].includes(site?.tone)) bad.push('site.yml: tone must be neutral, simple or brief');
   if (!/^0[678]:00$/.test(site?.ready_by ?? '')) bad.push('site.yml: ready_by must be 06:00, 07:00 or 08:00');
+  for (const k of ['max_stories', 'aim_stories', 'min_stories']) if (site?.[k] !== undefined && !(Number.isInteger(site[k]) && site[k] > 0)) bad.push(`site.yml: ${k} must be a whole number above 0`);
+  if (site?.aim_stories > (site?.max_stories ?? 15)) bad.push('site.yml: aim_stories is above max_stories');
   for (const d of site?.days ?? []) if (!DAYS.includes(d)) bad.push(`site.yml: "${d}" is not a day (use mon to sun)`);
   if (site?.days && !site.days.length) bad.push('site.yml: choose at least one day');
   for (const id of hidden?.stories ?? []) if (!STORY_ID.test(id)) bad.push(`hidden.yml: "${id}" is not a story id`);
@@ -77,7 +82,7 @@ export function loadConfig(root) {
   const c = readConfigFiles(root);
   const bad = checkConfig(c);
   if (bad.length) throw new Error('The settings need fixing:\n- ' + bad.join('\n- '));
-  return { root, reader: c.topics.reader || '', topics: c.topics.topics.filter((t) => t.active !== false), sources: c.sources.sources.filter((s) => s.active !== false && s.terms === 'cleared'), site: { max_stories: 12, min_stories: 3, hours_back: 36, max_candidates: 120, days: DAYS, ...c.site }, llm: c.llm };
+  return { root, reader: c.topics.reader || '', topics: c.topics.topics.filter((t) => t.active !== false), sources: c.sources.sources.filter((s) => s.active !== false && s.terms === 'cleared'), site: { max_stories: 15, aim_stories: 10, min_stories: 3, hours_back: 36, quiet_days_back: 7, min_per_source: 4, max_candidates: 120, days: DAYS, ...c.site }, llm: c.llm };
 }
 
 /** Date, weekday and clock time in the reader's time zone. */

@@ -1,16 +1,223 @@
 # Only sources with `terms: cleared` and `active: true` are read.
 # terms: cleared   you (or the design) read the terms and they allow a short summary with a link
 #        unchecked nobody has read them yet, so the source is never used
+# text:  feed      the terms also allow the whole article, and the feed carries it
+#        page      the same, but the script reads the article's page for it
+#        left out  only the feed's own summary is used
+# licence          shown next to the source on the site, where the terms ask for it
+# topics           leave it out and a source can serve every topic
+# max_stories      the most stories a day from this source
 # Vietnamese press (.vn) is refused, because a public personal site needs a licence to carry it.
-# topics is optional: leave it out and a source can serve every topic.
 
 sources:
+  # --- Software ---
+  # Its terms allow a summary with a link, not the whole text.
+  - id: infoq
+    name: InfoQ
+    feed: https://feed.infoq.com/
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    topics: [ architecture, cloud, ai ]
+    active: true
+
+  - id: infoq-architecture
+    name: InfoQ
+    feed: https://feed.infoq.com/architecture-design/
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    topics: [ architecture, cloud, ai ]
+    active: true
+
+  # CNCF's blog guidelines publish every post under Creative Commons Attribution.
+  - id: cncf
+    name: CNCF
+    feed: https://www.cncf.io/blog/feed/
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: feed
+    licence: { name: CC BY 4.0, url: "https://creativecommons.org/licenses/by/4.0/" }
+    max_stories: 3
+    topics: [ architecture, cloud, ai ]
+    active: true
+
+  - id: kubernetes
+    name: Kubernetes
+    feed: https://kubernetes.io/feed.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: feed
+    licence: { name: CC BY 4.0, url: "https://creativecommons.org/licenses/by/4.0/" }
+    max_stories: 2
+    topics: [ architecture, cloud ]
+    active: true
+
+  - id: opentelemetry
+    name: OpenTelemetry
+    feed: https://opentelemetry.io/blog/index.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: page
+    licence: { name: CC BY 4.0, url: "https://creativecommons.org/licenses/by/4.0/" }
+    max_stories: 1
+    topics: [ architecture, cloud ]
+    active: true
+
+  # arXiv lets anyone reuse titles and abstracts. The feed is empty on weekends.
+  - id: arxiv-software
+    name: arXiv
+    feed: https://rss.arxiv.org/rss/cs.SE+cs.DC
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    max_items: 12
+    max_stories: 1
+    topics: [ architecture, ai ]
+    active: true
+
+  # --- Finance and the economy ---
+  # Public domain, except parts marked as someone else's.
+  - id: fed-press
+    name: Federal Reserve
+    feed: https://www.federalreserve.gov/feeds/press_all.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: page
+    max_stories: 2
+    topics: [ finance, economy ]
+    active: true
+
+  - id: fed-notes
+    name: Federal Reserve (FEDS Notes)
+    feed: https://www.federalreserve.gov/feeds/feds_notes.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: page
+    max_stories: 2
+    topics: [ finance, economy ]
+    active: true
+
+  - id: fed-speeches
+    name: Federal Reserve
+    feed: https://www.federalreserve.gov/feeds/speeches.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: page
+    max_stories: 1
+    topics: [ finance, economy ]
+    active: true
+
+  # Free to use with the source named and changes stated. Papers that name their authors are not in this feed.
+  - id: ecb-press
+    name: European Central Bank
+    feed: https://www.ecb.europa.eu/rss/press.html
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: page
+    max_stories: 2
+    topics: [ finance, economy ]
+    active: true
+
+  - id: arxiv-finance
+    name: arXiv
+    feed: https://rss.arxiv.org/rss/q-fin
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    max_items: 8
+    max_stories: 1
+    topics: [ finance ]
+    active: true
+
+  # --- Science ---
+  # Text is generally free to use with credit. Pictures and logos are not used.
+  - id: nasa
+    name: NASA
+    feed: https://www.nasa.gov/feed/
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: feed
+    max_stories: 3
+    active: true
+
+  - id: nist
+    name: NIST
+    feed: https://www.nist.gov/news-events/news/rss.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    text: page
+    max_stories: 2
+    active: true
+
+  # Its terms allow only what the feed carries, so these stories stay short.
+  - id: sciencedaily-science
+    name: ScienceDaily
+    feed: https://www.sciencedaily.com/rss/top/science.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    max_stories: 3
+    active: true
+
+  - id: sciencedaily-tech
+    name: ScienceDaily
+    feed: https://www.sciencedaily.com/rss/top/technology.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    max_stories: 1
+    active: true
+
+  - id: sciencedaily-environment
+    name: ScienceDaily
+    feed: https://www.sciencedaily.com/rss/top/environment.xml
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    max_stories: 1
+    active: true
+
+  - id: arxiv-physics
+    name: arXiv
+    feed: https://rss.arxiv.org/rss/astro-ph.CO+gr-qc
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-28
+    max_items: 8
+    max_stories: 1
+    topics: [ space ]
+    active: true
+
+  # --- AI and the world ---
+  - id: arxiv-ai
+    name: arXiv
+    feed: https://rss.arxiv.org/rss/cs.AI
+    lang: en
+    terms: cleared
+    terms_read: 2026-12-27
+    max_items: 10
+    max_stories: 1
+    topics: [ ai ]
+    active: true
+
   - id: globalvoices
     name: Global Voices
     feed: https://globalvoices.org/feed/
     lang: en
     terms: cleared
     terms_read: 2026-12-27
+    text: feed
+    licence: { name: CC BY 3.0, url: "https://creativecommons.org/licenses/by/3.0/" }
     active: true
 
   - id: globalvoices-tech
@@ -19,6 +226,8 @@ sources:
     lang: en
     terms: cleared
     terms_read: 2026-12-27
+    text: feed
+    licence: { name: CC BY 3.0, url: "https://creativecommons.org/licenses/by/3.0/" }
     active: true
 
   - id: globalvoices-environment
@@ -27,38 +236,6 @@ sources:
     lang: en
     terms: cleared
     terms_read: 2026-12-27
-    active: true
-
-  - id: sciencedaily-tech
-    name: ScienceDaily
-    feed: https://www.sciencedaily.com/rss/top/technology.xml
-    lang: en
-    terms: cleared
-    terms_read: 2026-12-27
-    active: true
-
-  - id: sciencedaily-environment
-    name: ScienceDaily
-    feed: https://www.sciencedaily.com/rss/top/environment.xml
-    lang: en
-    terms: cleared
-    terms_read: 2026-12-27
-    active: true
-
-  - id: nasa
-    name: NASA
-    feed: https://www.nasa.gov/news-release/feed/
-    lang: en
-    terms: cleared
-    terms_read: 2026-12-27
-    active: true
-
-  - id: arxiv-ai
-    name: arXiv
-    feed: https://rss.arxiv.org/rss/cs.AI
-    lang: en
-    terms: cleared
-    terms_read: 2026-12-27
-    max_items: 15
-    topics: [ ai ]
+    text: feed
+    licence: { name: CC BY 3.0, url: "https://creativecommons.org/licenses/by/3.0/" }
     active: true

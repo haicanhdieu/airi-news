@@ -1,10 +1,7 @@
+# A local agent makes the news (see .claude/skills/morning-news). This is the spare way: it runs only when you start it by hand.
 name: Morning news
 
 on:
-  schedule:
-    # GitHub can start a run late or drop it, so it wakes twice an hour and stops when there is nothing to do.
-    - cron: "17,47 3-7 * * *"
-      timezone: "Asia/Ho_Chi_Minh"
   workflow_dispatch:
     inputs:
       hours:
@@ -24,7 +21,6 @@ jobs:
       contents: read
       copilot-requests: write
     outputs:
-      due: ${{ steps.due.outputs.due }}
       date: ${{ steps.due.outputs.date }}
       dir: ${{ steps.due.outputs.dir }}
     steps:
@@ -33,7 +29,6 @@ jobs:
       - id: due
         run: npm run news -- due
       - name: Collect, choose, write and check
-        if: steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}   # only for a profile that needs a key
           GITHUB_TOKEN: ${{ github.token }}         # only for the copilot profile
@@ -42,7 +37,6 @@ jobs:
           if grep -qE '^use: *copilot' config/llm.yml; then npm install -g @github/copilot; fi
           npm run news -- run --hours "$HOURS"
       - uses: actions/upload-artifact@v7
-        if: steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
         with:
           name: edition
           path: ${{ steps.due.outputs.dir }}
@@ -52,7 +46,6 @@ jobs:
   # Opens the pull request. It never sees feed text or the AI key.
   publish:
     needs: make
-    if: needs.make.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

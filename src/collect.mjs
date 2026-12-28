@@ -2,25 +2,17 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { XMLParser } from 'fast-xml-parser';
+import { feedText, pageText } from './article.mjs';
 import { feedProblem } from './config.mjs';
+import { plain, text } from './text.mjs';
+
+export { plain };
 
 const MAX_BYTES = 3_000_000;
-const EXCERPT = 600;
+export const WHOLE = 1200; // with fewer characters than this, it isn't a whole article
+const SUMMARY = 2500; // the longest feed description the AI gets when a source gives only that
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#', processEntities: true, htmlEntities: true, isArray: (n) => ['item', 'entry', 'link'].includes(n) });
 const arr = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
-const text = (x) => (x == null ? '' : typeof x === 'object' ? text(Array.isArray(x) ? x[0] : x['#']) : String(x));
-
-/** Feed text to one line of plain text. */
-export function plain(s, max = EXCERPT) {
-  const t = text(s)
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ')
-    .replace(/&#(\d+);/g, (m, n) => (n < 0x110000 ? String.fromCodePoint(n) : ' ')).replace(/&#x([0-9a-f]+);/gi, (m, n) => (parseInt(n, 16) < 0x110000 ? String.fromCodePoint(parseInt(n, 16)) : ' '))
-    .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&(apos|#39);/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
-    .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (t.length <= max) return t;
-  const cut = t.slice(0, max);
-  return cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 40)) + '…';
-}
 
 export function cleanLink(href, base) {
   try {
@@ -45,21 +37,25 @@ export function parseFeed(xml, source) {
     const title = plain(r.title, 300);
     const when = new Date(text(r.pubDate ?? r['dc:date'] ?? r.published ?? r.updated).replace(/\bEDT\b/, '-0400').replace(/\bEST\b/, '-0500'));
     if (!url || !title || feedProblem(url.replace(/^http:/, 'https:'))) continue;
-    out.push({ id: crypto.createHash('sha256').update(url).digest('hex').slice(0, 8), source: source.id, source_name: source.name, lang: source.lang ?? 'en', title, url, published: Number.isNaN(+when) ? null : when.toISOString(), excerpt: plain(r.description ?? r.summary ?? r['content:encoded'] ?? r.content), ...(source.topics ? { topics: source.topics } : {}) });
+    if (/^replace/.test(text(r['arxiv:announce_type']))) continue; // a new version of an old paper
+    const short = r.description ?? r.summary ?? r['content:encoded'] ?? r.content, full = source.text === 'feed' ? feedText(text(r['content:encoded'] ?? r.content ?? r.description)) : '';
+    const author = plain(r['dc:creator'] ?? (r.author && typeof r.author === 'object' ? arr(r.author)[0]?.name : r.author), 120);
+    out.push({ id: crypto.createHash('sha256').update(url).digest('hex').slice(0, 8), source: source.id, source_name: source.name, lang: source.lang ?? 'en', title, url, published: Number.isNaN(+when) ? null : when.toISOString(), excerpt: plain(short), text: full || plain(short, SUMMARY), whole: full.length >= WHOLE, ...(author ? { author } : {}), ...(source.topics ? { topics: source.topics } : {}) });
   }
   return out;
 }
 
-export async function readFeed(source, tries = 2) {
+/** Reads one public address, with limits on time and size. `ok` says whether the address it ended on is allowed. */
+async function get(url, accept, ok, tries = 2) {
   for (let n = 1; ; n++) {
     try {
-      const res = await fetch(source.feed, { headers: { 'user-agent': 'airi-news/0.1 (feed reader)', accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(20_000) });
+      const res = await fetch(url, { headers: { 'user-agent': 'airi-news/0.1 (feed reader)', accept }, signal: AbortSignal.timeout(20_000) });
       if (!res.ok) throw new Error(`the site answered ${res.status}`);
-      const moved = feedProblem(res.url);
-      if (moved) throw new Error(`the feed moved to an address that ${moved}`);
+      const moved = ok(res.url);
+      if (moved) throw new Error(`it moved to an address that ${moved}`);
       const parts = []; let size = 0;
-      for await (const c of res.body) { size += c.length; if (size > MAX_BYTES) throw new Error('the feed is larger than 3 MB'); parts.push(c); }
-      return parseFeed(Buffer.concat(parts).toString('utf8'), source);
+      for await (const c of res.body) { size += c.length; if (size > MAX_BYTES) throw new Error('it is larger than 3 MB'); parts.push(c); }
+      return Buffer.concat(parts).toString('utf8');
     } catch (e) {
       if (n >= tries || /^the site answered 4/.test(e.message)) throw new Error(e.cause?.code ?? e.message);
       await new Promise((r) => setTimeout(r, 1500));
@@ -67,8 +63,19 @@ export async function readFeed(source, tries = 2) {
   }
 }
 
-/** Links that were already published in the last days, so a story isn't shown twice. */
-export function alreadyPublished(root, date, days = 4) {
+export const readFeed = async (source) => parseFeed(await get(source.feed, 'application/rss+xml, application/atom+xml, application/xml, text/xml', feedProblem), source);
+
+const site = (url) => new URL(url).hostname.replace(/^www\./, '');
+/** The full text of an article page. Only for sources marked `text: page`, and only on the source's own site. */
+export async function readPage(item, source) {
+  const allowed = (url) => feedProblem(url) ?? (site(url) === site(source.feed) || site(url).endsWith('.' + site(source.feed)) ? null : "is not on the source's own site");
+  const bad = allowed(item.url);
+  if (bad) throw new Error(`its address ${bad}`);
+  return pageText(await get(item.url, 'text/html', allowed));
+}
+
+/** Links that were already published in the last two weeks, so a story isn't shown twice. */
+export function alreadyPublished(root, date, days = 14) {
   const urls = new Set();
   for (let i = 1; i <= days; i++) {
     const d = new Date(Date.parse(date) - i * 864e5).toISOString().slice(0, 10);
@@ -88,11 +95,13 @@ export async function collect(cfg, { date, now = new Date(), hoursBack = cfg.sit
     }
   }));
   if (results.length < cfg.sources.length / 2) throw new Error(`Only ${results.length} of ${cfg.sources.length} sources answered, so this run stops:\n- ` + failed.map((f) => `${f.source}: ${f.why}`).join('\n- '));
-  const from = +now - hoursBack * 36e5, old = alreadyPublished(cfg.root, date), seen = new Set();
+  const from = +now - hoursBack * 36e5, quiet = Math.min(from, +now - cfg.site.quiet_days_back * 864e5), old = alreadyPublished(cfg.root, date), seen = new Set();
   results.sort((a, b) => cfg.sources.indexOf(a.s) - cfg.sources.indexOf(b.s));
+  // A source with little news in this period may also bring its newest older stories, so a quiet day still fills a page.
   const lists = results.map(({ s, items }) => items
-    .filter((i) => i.published && +new Date(i.published) >= from && +new Date(i.published) <= +now + 36e5 && !old.has(i.url))
-    .sort((a, b) => b.published.localeCompare(a.published)).slice(0, s.max_items ?? 40)
+    .filter((i) => i.published && +new Date(i.published) >= quiet && +new Date(i.published) <= +now + 36e5 && !old.has(i.url))
+    .sort((a, b) => b.published.localeCompare(a.published))
+    .filter((i, n) => +new Date(i.published) >= from || n < cfg.site.min_per_source).slice(0, s.max_items ?? 40)
     .filter((i) => !seen.has(i.id) && seen.add(i.id)));
   // One from each source in turn, so a busy feed can't push the others out.
   const items = [];

@@ -16,7 +16,7 @@ const read = async () => [{ id: 'x' }];
 
 test('a change made on the page comes out the same in the files, and comments stay', () => {
   const root = fresh(), a = pageData(root), b = structuredClone({ topics: a.topics, sources: a.sources, site: a.site, hidden: a.hidden });
-  b.topics[2].max_stories = 5; b.topics[2].name = 'Khoa học & vũ trụ'; b.topics.splice(3, 1);
+  b.topics[2].max_stories = 5; b.topics[2].name = 'Khoa học & vũ trụ'; b.topics.splice(b.topics.findIndex((t) => t.id === 'society'), 1);
   b.topics.unshift({ id: makeId('Đua xe: F1 "mới"', b.topics.map((x) => x.id)), name: 'Đua xe: F1 "mới"', about: 'F1 # and rallies', include: ['F1', 'yes'], exclude: [], max_stories: 2, active: true });
   b.sources[0].active = false;
   b.sources.push({ id: 'example-org', name: 'Example', feed: 'https://example.org/feed.xml', lang: 'en', terms: 'cleared', active: true });
@@ -29,7 +29,7 @@ test('a change made on the page comes out the same in the files, and comments st
   const c = pageData(root);
   for (const k of ['topics', 'sources', 'site', 'hidden']) assert.deepEqual(c[k], b[k]);
   assert.equal(b.topics[0].id, 'dua-xe-f1-moi');
-  assert.match(files['site.yml'], /ready_by: "07:00" # 06:00/); assert.match(files['topics.yml'], /SAMPLE TOPICS/);
+  assert.match(files['site.yml'], /ready_by: "07:00" # 06:00/); assert.match(files['topics.yml'], /What you want to read/);
   assert.equal(readConfigFiles(root).topics.topics.find((x) => x.id === 'science').name.en, 'Science');
 });
 
@@ -54,7 +54,7 @@ test('what is refused', () => {
   no([{ do: 'topic.set', id: 'gone', active: true }], /any more/);
   no([{ do: 'site.set', languages: [] }], /at least one language/);
   no([{ do: 'site.set', days: [] }], /at least one day/);
-  no(['ai', 'climate', 'science', 'society'].map((id) => ({ do: 'topic.set', id, active: false })), /at least one active topic/);
+  no(readConfigFiles(root).topics.topics.map(({ id }) => ({ do: 'topic.set', id, active: false })), /at least one active topic/);
   const src = { do: 'source.add', id: 'n', name: 'N', lang: 'en', terms: 'cleared', active: true };
   no([{ ...src, feed: 'https://bao.example.vn/rss' }], /Vietnamese/); no([{ ...src, feed: 'http://169.254.169.254/' }], /private address/); no([{ ...src, feed: 'https://globalvoices.org/feed/' }], /already in the list/);
   no([{ do: 'story.hide', id: '2026-01-01-00000000' }], /no story/);

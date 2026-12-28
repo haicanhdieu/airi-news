@@ -1,11 +1,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { readPage, WHOLE } from './collect.mjs';
 import { editionDir, localName } from './config.mjs';
 import { askModel, parseJson, profileFor } from './llm.mjs';
 import { checkTask, numberProblems, pick, triageTask, writeTask } from './tasks.mjs';
 
-const GROUP = 4;
+const GROUP = 3; // stories in one question to the AI, now that each comes with its whole article
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const writeJson = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d, null, 2) + '\n'); };
 const groups = (l) => Array.from({ length: Math.ceil(l.length / GROUP) }, (_, i) => l.slice(i * GROUP, i * GROUP + GROUP));
@@ -62,9 +63,23 @@ export async function triage(cfg, date, ask) {
   if (!items.length) throw new Error('The sources had no new stories in this period.');
   const byId = new Map(items.map((i) => [i.id, i]));
   const [chosen] = await ask([triageTask(cfg, items)]);
-  const stories = pick(cfg, chosen).map((s) => ({ id: `${date}-${s.items[0]}`, topic: s.topic, score: s.score, reason: s.reason, sources: s.items.map((i) => byId.get(i)) }));
+  const stories = pick(cfg, chosen, (s) => s.items.map((i) => byId.get(i).source)).map((s) => ({ id: `${date}-${s.items[0]}`, topic: s.topic, score: s.score, reason: s.reason, sources: s.items.map((i) => byId.get(i)) }));
   writeJson(path.join(workDir(cfg, date), 'picks.json'), { date, considered: items.length, stories });
   return stories;
+}
+
+/** Reads the full article behind each chosen story, where the source allows it. The text stays in .work and is read once a day. */
+export async function readArticles(cfg, date, stories, log = () => {}) {
+  const f = path.join(workDir(cfg, date), 'articles.json'), have = fs.existsSync(f) ? readJson(f) : {}; // each article once
+  const queue = stories.flatMap((s) => s.sources).filter((i) => cfg.sources.find((x) => x.id === i.source)?.text === 'page' && !have[i.id]);
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    for (let i; (i = queue.shift());) {
+      try { have[i.id] = { text: await readPage(i, cfg.sources.find((x) => x.id === i.source)) }; if (have[i.id].text.length < WHOLE) throw new Error('no full article was found on its page'); }
+      catch (e) { have[i.id] = { text: '', why: e.message }; log(`   Only the summary of "${i.title}" can be used: ${e.message}`); }
+    }
+  }));
+  writeJson(f, have);
+  return stories.map((s) => ({ ...s, sources: s.sources.map((i) => (have[i.id]?.text ? { ...i, text: have[i.id].text, whole: true } : i)) }));
 }
 
 async function writeOne(cfg, lang, stories, ask) {
@@ -86,9 +101,10 @@ async function writeOne(cfg, lang, stories, ask) {
 
 const mark = (s, w) => (w.disagree.length > 1 ? 'disagree' : new Set(s.sources.map((x) => x.source_name)).size > 1 ? 'several' : 'one');
 
-export async function write(cfg, date, stories, ask, now = new Date()) {
+export async function write(cfg, date, picked, ask, { now = new Date(), log } = {}) {
+  const stories = await readArticles(cfg, date, picked, log);
   const dir = path.join(cfg.root, editionDir(date)), report = { date, languages: {} };
-  const out = [];
+  const out = [], licence = (i) => cfg.sources.find((x) => x.id === i.source)?.licence;
   for (const lang of cfg.site.languages) {
     const { texts, rewritten, dropped } = await writeOne(cfg, lang, stories, ask);
     const kept = stories.filter((s) => texts.has(s.id));
@@ -97,7 +113,7 @@ export async function write(cfg, date, stories, ask, now = new Date()) {
     out.push([lang, {
       date, lang, made_at: now.toISOString(),
       topics: Object.fromEntries(cfg.topics.filter((t) => kept.some((s) => s.topic === t.id)).map((t) => [t.id, localName(t.name, lang)])),
-      stories: kept.map((s) => { const w = texts.get(s.id); return { id: s.id, topic: s.topic, mark: mark(s, w), headline: w.headline, summary: w.summary, highlight: w.highlight, why: w.why, ...(w.disagree.length > 1 ? { disagree: w.disagree.map((d) => ({ source: s.sources.find((x) => x.id === d.item).source_name, says: d.says })) } : {}), sources: s.sources.map((x) => ({ name: x.source_name, lang: x.lang, time: x.published, title: x.title, url: x.url })) }; }),
+      stories: kept.map((s) => { const w = texts.get(s.id); return { id: s.id, topic: s.topic, mark: mark(s, w), headline: w.headline, summary: w.summary, highlight: w.highlight, why: w.why, body: w.body, ...(w.disagree.length > 1 ? { disagree: w.disagree.map((d) => ({ source: s.sources.find((x) => x.id === d.item).source_name, says: d.says })) } : {}), sources: s.sources.map((x) => ({ name: x.source_name, lang: x.lang, time: x.published, title: x.title, url: x.url, whole: Boolean(x.whole), ...(x.author ? { author: x.author } : {}), ...(licence(x) ? { licence: licence(x) } : {}) })) }; }),
     }]);
   }
   // All languages are ready, so the files are written together or not at all.

@@ -94,7 +94,13 @@ ${here === 'settings' ? '' : `<footer class="foot"><p class="muted max640">${esc
     const w = words(lang), base = root_(lang);
     const inLang = (e) => (e.lang === lang ? '' : ` lang="${esc(e.lang)}"`);
     const badge = (s) => `<div class="row"><span class="topic">${esc(s.topicName)}</span><span class="badge ${{ several: 'good', disagree: 'amber' }[s.mark] ?? ''}">${esc(w.mark[s.mark] ?? w.mark.one)}</span></div>`;
-    const names = (s) => esc([...new Set(s.sources.map((x) => x.name))].join(', '));
+    // Which article a story comes from: the site, and the article's own title as a link to it.
+    const from = (s) => { const x = s.sources[0], u = web(x.url), title = `<span lang="${esc(x.lang)}">${esc(x.title)}</span>`, more = new Set(s.sources.map((y) => y.url)).size - 1; return `<p class="from">${esc(w.sources)}: <strong>${esc(x.name)}</strong> · ${u ? `<a href="${esc(u)}" rel="noopener noreferrer">${title}</a>` : title}${more ? ` ${esc(w.more(more))}` : ''}</p>`; };
+    const sourceBox = (s) => `<section class="col8" aria-label="${esc(w.sources)}"><h2 class="label">${esc(w.sources)}</h2>
+${s.sources.map((x) => { const u = web(x.url), lic = x.licence && web(x.licence.url); return `<div class="rowb source"><div class="grow"><strong>${esc(x.name)}</strong><p lang="${esc(x.lang)}">${esc(x.title)}</p><p class="muted">${esc([x.author && w.by(x.author), langName(x.lang || 'en', lang), x.time && clock(lang, x.time, { day: 'numeric', month: 'long' })].filter(Boolean).join(' · '))}${lic ? ` · <a href="${esc(lic)}" rel="noopener noreferrer">${esc(x.licence.name)}</a>` : ''}</p></div>${u ? `<a class="btn2" href="${esc(u)}" rel="noopener noreferrer" aria-label="${esc(w.original)}: ${esc(x.title)}">${esc(w.original)}</a>` : ''}</div>`; }).join('\n')}
+</section>`;
+    const paragraphs = (s) => (s.body?.length ? s.body : [s.summary]);
+    const minutes = (list) => Math.max(1, Math.round(list.reduce((n, s) => n + `${s.summary} ${(s.body ?? []).join(' ')}`.split(/\s+/).length, 0) / 230));
 
     const dayPage = (day, rel, isLatest) => {
       const e = edition(day, lang), r = up(rel), list = e.stories.map((s) => ({ ...s, topicName: e.topics[s.topic] ?? s.topic, href: `${r}${dayPath(lang, day.date)}${slug(s)}/` }));
@@ -104,13 +110,13 @@ ${here === 'settings' ? '' : `<footer class="foot"><p class="muted max640">${esc
       const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((d) => {
         const inside = `<small>${esc(fmt(lang, { weekday: 'short' }).format(new Date(d)))}</small><b>${Number(d.slice(8))}</b>`, label = esc(dayName(lang, d));
         if (d === day.date) return `<a class="chip day" href="${r}${dayPath(lang, d)}" aria-label="${label}" aria-current="page">${inside}</a>`;
-        return days.some((x) => x.date === d) ? `<a class="chip day" href="${r}${dayPath(lang, d)}" aria-label="${label}">${inside}</a>` : `<span class="chip day off" role="img" aria-label="${label}: ${esc(w.gap)}">${inside}</span>`;
+        return days.some((x) => x.date === d) ? `<a class="chip day" href="${r}${dayPath(lang, d)}" aria-label="${label}">${inside}</a>` : `<span class="chip day off" role="img" aria-label="${label}: ${esc(d > latest.date ? w.later : w.gap)}">${inside}</span>`;
       }).join('');
-      const foot = (s) => `<div class="rowb push"><p class="muted">${names(s)}</p><a class="link" href="${s.href}" aria-label="${esc(w.open)}: ${esc(s.headline)}">${esc(w.open)}</a></div>`;
+      const foot = (s) => `<div class="col8 push">${from(s)}<a class="link" href="${s.href}" aria-label="${esc(w.open)}: ${esc(s.headline)}">${esc(w.open)}</a></div>`;
       const [first, ...rest] = list, L = inLang(e);
       return `<main id="main" class="col28">
 <div class="rowb">
-<div class="col8"><h1>${esc(dayName(lang, day.date))}</h1><p class="muted">${esc(w.meta(clock(lang, e.made_at), n, Math.max(1, Math.round(n * 0.4))))}</p></div>
+<div class="col8"><h1>${esc(dayName(lang, day.date))}</h1><p class="muted">${esc(w.meta(clock(lang, e.made_at), n, minutes(list)))}</p></div>
 <nav class="week" aria-label="${esc(w.pickday)}">${week}</nav>
 </div>
 ${isLatest ? `<div class="warn" role="status" hidden data-late data-date="${day.date}" data-zone="${esc(timezone)}" data-ready="${esc(ready_by)}" data-days="${esc(runDays.join(' '))}"><strong>${esc(w.lateT)}</strong><span>${esc(w.lateB)}</span></div>` : ''}
@@ -150,14 +156,14 @@ ${rest.map((s) => `<article class="card" data-topic="${esc(s.topic)}"${L}>${badg
 <div><a class="link" href="${r}${dayPath(lang, day.date)}">${esc(w.back)}</a></div>
 <div class="col">${badge({ ...s, topicName: e.topics[s.topic] ?? s.topic })}<h1 class="story"${inLang(e)}>${esc(s.headline)}</h1>
 ${times.length ? `<p class="muted">${esc(w.when(clock(lang, times.at(-1), { day: 'numeric', month: 'long' })))}</p>` : ''}</div>
+${sourceBox(s)}
 <p class="point"${inLang(e)}><span class="hl">${esc(s.highlight)}</span></p>
-<p class="bigger"${inLang(e)}>${esc(s.summary)}</p>
+<div class="body"${inLang(e)}>${paragraphs(s).map((t) => `<p>${esc(t)}</p>`).join('\n')}</div>
+${s.body?.length && !s.sources.some((x) => x.whole) ? `<p class="muted">${esc(w.shortNote)}</p>` : ''}
 <section class="col8"><h2>${esc(w.why)}</h2><p class="big"${inLang(e)}>${esc(s.why)}</p></section>
 ${s.disagree?.length ? `<section class="col"><h2>${esc(w.disagree)}</h2><div class="grid2"${inLang(e)}>${s.disagree.map((x) => `<div class="says"><strong>${esc(x.source)}</strong><p>${esc(x.says)}</p></div>`).join('')}</div><p class="muted">${esc(w.disagreeNote)}</p></section>` : ''}
 ${s.mark === 'one' ? `<p class="muted">${esc(w.oneNote)}</p>` : ''}
-<section class="col"><h2>${esc(w.sources)}</h2>
-${s.sources.map((x) => { const u = web(x.url); return `<div class="rowb source"><div class="grow"><strong>${esc(x.name)}</strong><p lang="${esc(x.lang)}">${esc(x.title)}</p><p class="muted">${esc([langName(x.lang || 'en', lang), x.time && clock(lang, x.time, { day: 'numeric', month: 'long' })].filter(Boolean).join(' · '))}</p></div>${u ? `<a class="btn2" href="${esc(u)}" rel="noopener noreferrer" aria-label="${esc(w.original)}: ${esc(x.name)}">${esc(w.original)}</a>` : ''}</div>`; }).join('\n')}
-<p class="muted">${esc(w.aiNote)}</p></section>
+<p class="muted">${esc(s.sources.some((x) => x.whole) ? w.aiFull : w.aiNote)}</p>
 <nav class="rowb">${to(i - 1) ? `<a class="btn2" href="${to(i - 1)}">${esc(w.prev)}</a>` : '<span></span>'}${to(i + 1) ? `<a class="btn2" href="${to(i + 1)}">${esc(w.next)}</a>` : ''}</nav>
 </main>`,
         }));
