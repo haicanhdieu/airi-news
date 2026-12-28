@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-28",
+  "lang": "vi",
+  "made_at": "2026-12-28T01:44:43.151Z",
+  "topics": {
+    "ai": "AI và công nghệ",
+    "science": "Khoa học"
+  },
+  "stories": [
+    {
+      "id": "2026-12-28-e5804e63",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "AI công bố lời chứng minh toán học dài 17 triệu dòng",
+      "summary": "Levent Alpöge đã dùng AI tạo ra lời chứng minh được công bố cho giả thuyết Riemann tổng quát, gồm hơn 17 triệu dòng mã. Các chuyên gia tin lời chứng minh rất có khả năng đúng, nhưng chưa ai hiểu đầy đủ.",
+      "highlight": "Lời chứng minh bằng AI vượt 17 triệu dòng mã nhưng chưa ai hiểu hết.",
+      "why": "Thành tựu này có thể mở ra một kỷ nguyên mới trong khám phá toán học có sự hỗ trợ của AI.",
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-26T17:47:54.000Z",
+          "title": "AI may have solved one of math’s greatest mysteries, but no human understands the proof",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261220235615.htm"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-4f56072e",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "Người dân Serbia dùng AI để thách thức giới cầm quyền",
+      "summary": "Người dân Serbia đã lưu 3.519 lời khai về biểu tình tại Belgrade, theo dõi tuyên truyền và xây dựng công cụ bầu cử bằng AI. Công nghệ hỗ trợ họ biểu tình và yêu cầu trách nhiệm giải trình.",
+      "highlight": "3.519 lời khai về biểu tình Belgrade được lưu trữ bằng công cụ AI.",
+      "why": "Cách tiếp cận cho thấy công nghệ AI dễ tiếp cận có thể hỗ trợ người dân giám sát quyền lực.",
+      "sources": [
+        {
+          "name": "Global Voices",
+          "lang": "en",
+          "time": "2026-12-27T07:21:26.000Z",
+          "title": "AI race and a new alternative for democracy: A Serbian story",
+          "url": "https://globalvoices.org/2026/12/27/ai-race-and-a-new-alternative-for-democracy-a-serbian-story/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-f899bc7e",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Mặt Trăng có thể lưu dấu vụ nổ sao 100 triệu năm",
+      "summary": "Mặt Trăng có thể chứa dấu vết của vụ nổ sao trải dài hơn 100 triệu năm. Các nhà nghiên cứu tại University of Hawai‘i đã dùng mô hình toán để phân tích vụ va chạm thiên thạch và phân bố bụi sao dưới bề mặt.",
+      "highlight": "Mô hình cho thấy Mặt Trăng có thể lưu dấu sao nổ suốt hơn 100 triệu năm.",
+      "why": "Mô hình đã dự đoán chính xác vật liệu trong mẫu Mặt Trăng thu thập trong sứ mệnh Apollo.",
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-27T15:12:28.000Z",
+          "title": "The Moon may be hiding 100 million years of exploding stars",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261213035446.htm"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-3464be18",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Lớp phủ lấy cảm hứng từ da người chống cháy và thấm nước",
+      "summary": "Các nhà nghiên cứu đã tạo một lớp phủ chống thấm nước và ngăn cháy, lấy cảm hứng từ da người. Vật liệu phun có thể giảm nhiệt độ và làm chậm sự lan rộng của hỏa hoạn trên nhiều loại vật liệu.",
+      "highlight": "Lớp phủ mới chống thấm nước, giảm nhiệt và làm chậm hỏa hoạn.",
+      "why": "Vật liệu có thể được dùng cho vải, bìa cứng và thiết bị linh hoạt.",
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-27T11:04:16.000Z",
+          "title": "Human skin inspires an ingenious new coating that fights fire and repels water",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261220235618.htm"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-0ab32b92",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Xác ướp bán trực tuyến có thể chứa nguy cơ sức khỏe",
+      "summary": "Các nhà khoa học cảnh báo xác ướp được bán trực tuyến có thể mang theo bào tử nấm nguy hiểm và hóa chất ướp xác độc hại. Biện pháp an toàn không đầy đủ cùng quy trình vận chuyển quốc tế phần lớn không được quản lý có thể khiến công chúng vô tình tiếp xúc.",
+      "highlight": "Xác ướp bán trực tuyến có thể tiềm ẩn bào tử nấm nguy hiểm và hóa chất ướp xác độc hại.",
+      "why": "Người mua có thể gặp rủi ro sức khỏe do những nguy cơ tiềm ẩn khi biện pháp an toàn và vận chuyển chưa được quản lý đầy đủ.",
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-27T15:58:36.000Z",
+          "title": "The mummy’s curse may be real, but it’s not supernatural",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261215075915.htm"
+        }
+      ]
+    }
+  ]
+}
