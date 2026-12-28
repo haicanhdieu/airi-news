@@ -7,7 +7,7 @@ use: copilot
 # steps:
 #   check: openai
 
-max_calls: 40            # stop after this many AI calls in one day
+max_calls: 60            # stop after this many AI calls in one day
 
 profiles:
   # --- command-line tools: the prompt goes in on standard input, the answer comes out ---

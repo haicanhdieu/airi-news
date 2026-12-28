@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readPage, WHOLE } from './collect.mjs';
 import { editionDir, localName } from './config.mjs';
-import { askModel, parseJson, profileFor } from './llm.mjs';
+import { askModel, parseJson, profileFor, Unusable } from './llm.mjs';
 import { checkTask, numberProblems, pick, triageTask, writeTask } from './tasks.mjs';
 
 const GROUP = 3; // stories in one question to the AI, now that each comes with its whole article
@@ -28,7 +28,8 @@ export function createAsker(cfg, date, { agent = false, profile, log = () => {} 
     next() { if (usage.calls >= (cfg.llm.max_calls ?? 40)) throw new Error(`Stopped at the limit of ${usage.calls} AI calls a day (max_calls in config/llm.yml).`); usage.calls++; save(); },
     tokens(r) { usage.tokens_in += r.in; usage.tokens_out += r.out; save(); },
   };
-  return async function ask(tasks) {
+  /** With `partly`, a task that got no usable answer gives back that error instead of stopping the run. */
+  return async function ask(tasks, { partly = false } = {}) {
     const done = new Map(), open = [];
     for (const t of tasks) {
       const file = `${t.name}-${crypto.createHash('sha256').update(t.prompt).digest('hex').slice(0, 8)}`;
@@ -46,7 +47,9 @@ export function createAsker(cfg, date, { agent = false, profile, log = () => {} 
         const p = profileFor(cfg, t.step, profile);
         log(`  asking ${p.name}${p.model ? ` (${p.model})` : ''}: ${t.name}`);
         let raw;
-        const value = await askModel(p, t.prompt, (a) => { const v = t.validate(a); raw = a; return v; }, { count });
+        let value;
+        try { value = await askModel(p, t.prompt, (a) => { const v = t.validate(a); raw = a; return v; }, { count }); }
+        catch (e) { if (!partly || !(e instanceof Unusable)) throw e; log(`  ${t.name}: ${e.message}`); done.set(t, e); continue; }
         writeJson(t.answer, raw); done.set(t, value);
         const by = p.model ? `${p.name}/${p.model}` : p.name; if (!usage.by.includes(by)) { usage.by.push(by); save(); }
       }
@@ -74,7 +77,7 @@ export async function readArticles(cfg, date, stories, log = () => {}) {
   const queue = stories.flatMap((s) => s.sources).filter((i) => cfg.sources.find((x) => x.id === i.source)?.text === 'page' && !have[i.id]);
   await Promise.all(Array.from({ length: 3 }, async () => {
     for (let i; (i = queue.shift());) {
-      try { have[i.id] = { text: await readPage(i, cfg.sources.find((x) => x.id === i.source)) }; if (have[i.id].text.length < WHOLE) throw new Error('no full article was found on its page'); }
+      try { have[i.id] = { text: await readPage(i, cfg.sources.find((x) => x.id === i.source)) }; if (have[i.id].text.length < WHOLE) throw new Error(`its page held only ${have[i.id].text.length} characters of text`); }
       catch (e) { have[i.id] = { text: '', why: e.message }; log(`   Only the summary of "${i.title}" can be used: ${e.message}`); }
     }
   }));
@@ -83,18 +86,28 @@ export async function readArticles(cfg, date, stories, log = () => {}) {
 }
 
 async function writeOne(cfg, lang, stories, ask) {
-  const review = async (list, texts, again) => {
+  const texts = new Map(), dropped = [];
+  const drop = (s, why) => { dropped.push({ id: s.id, title: s.sources[0].title, why }); texts.delete(s.id); };
+  // One question holds a few stories. When its answer can't be used, each story is asked alone, so one bad answer costs one story at most.
+  const each = async (list, make) => {
+    const g = groups(list), first = await ask(g.map((x, n) => make(x, String(n + 1))), { partly: true });
+    const rows = first.filter(Array.isArray).flat(), alone = g.flatMap((x, n) => (Array.isArray(first[n]) ? [] : x.map((s, i) => [s, `${n + 1}-${i + 1}`])));
+    const second = alone.length ? await ask(alone.map(([s, name]) => make([s], name)), { partly: true }) : [];
+    second.forEach((r, i) => (Array.isArray(r) ? rows.push(...r) : drop(alone[i][0], [r.message])));
+    return rows;
+  };
+  const review = async (list, again) => {
     const found = new Map(list.map((s) => [s.id, numberProblems(s, texts.get(s.id))]));
-    const g = groups(list);
-    for (const row of (await ask(g.map((x, n) => checkTask(cfg, lang, x, texts, n + 1, again)))).flat()) found.get(row.id).push(...row.problems);
+    for (const row of await each(list, (g, n) => checkTask(cfg, lang, g, texts, n, again))) found.get(row.id).push(...row.problems);
     return found;
   };
-  const texts = new Map((await ask(groups(stories).map((g, n) => writeTask(cfg, lang, g, n + 1)))).flat().map((t) => [t.id, t]));
-  const first = await review(stories, texts, false), again = stories.filter((s) => first.get(s.id).length), dropped = [];
+  const left = (list) => list.filter((s) => texts.has(s.id));
+  for (const t of await each(stories, (g, n) => writeTask(cfg, lang, g, n))) texts.set(t.id, t);
+  const first = await review(left(stories), false), again = left(stories).filter((s) => first.get(s.id).length);
   if (again.length) {
-    for (const t of (await ask(groups(again).map((g, n) => writeTask(cfg, lang, g, n + 1, Object.fromEntries(g.map((s) => [s.id, { problems: first.get(s.id), text: texts.get(s.id) }])))))).flat()) texts.set(t.id, t);
-    const second = await review(again, texts, true);
-    for (const s of again) if (second.get(s.id).length) { dropped.push({ id: s.id, title: s.sources[0].title, why: second.get(s.id) }); texts.delete(s.id); }
+    for (const t of await each(again, (g, n) => writeTask(cfg, lang, g, n, Object.fromEntries(g.map((s) => [s.id, { problems: first.get(s.id), text: texts.get(s.id) }]))))) texts.set(t.id, t);
+    const second = await review(left(again), true);
+    for (const s of left(again)) if (second.get(s.id).length) drop(s, second.get(s.id));
   }
   return { texts, rewritten: again.length, dropped };
 }
