@@ -40,6 +40,7 @@ test('refuses feeds that are private, not https or Vietnamese', () => {
 test('finds the JSON in a chatty answer', () => {
   assert.deepEqual(parseJson('<think>{no}</think>Sure!\n```json\n{"a":1}\n```'), { a: 1 });
   assert.deepEqual(parseJson('{"body":["Nhóm gọi đó là "proof by AI", và nói:\n "chưa ai hiểu".","Hai"],"why":"x"}'), { body: ['Nhóm gọi đó là "proof by AI", và nói:\n "chưa ai hiểu".', 'Hai'], why: 'x' });
+  assert.deepEqual(parseJson('{"a":{"b":1}}\n{"a":{"b":1}}'), { a: { b: 1 } });
   assert.throws(() => parseJson('no'), /no JSON/); assert.throws(() => parseJson('{"a":}'), /not valid JSON/);
 });
 

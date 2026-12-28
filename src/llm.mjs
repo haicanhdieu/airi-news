@@ -30,7 +30,11 @@ export function parseJson(s) {
   const a = t.indexOf('{'), b = t.lastIndexOf('}');
   if (a < 0 || b < a) throw new Error('the answer holds no JSON object');
   const json = t.slice(a, b + 1);
-  try { return JSON.parse(json); } catch (e) { try { return JSON.parse(mend(json)); } catch { /* the first message is the useful one */ } throw new Error('the answer is not valid JSON: ' + e.message); }
+  try { return JSON.parse(json); } catch (e) {
+    // Some tools print the answer twice. The first whole object counts.
+    for (let i = json.indexOf('}\n'); i > 0; i = json.indexOf('}\n', i + 1)) { try { return JSON.parse(json.slice(0, i + 1)); } catch { /* not the end of it yet */ } }
+    try { return JSON.parse(mend(json)); } catch { /* the first message is the useful one */ } throw new Error('the answer is not valid JSON: ' + e.message);
+  }
 }
 
 function key(p) {

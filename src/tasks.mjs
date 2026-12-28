@@ -79,7 +79,7 @@ export function writeTask(cfg, lang, stories, n, fixes = null) {
         const body = Array.isArray(w.body) ? w.body.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.replace(/\s+/g, ' ').trim()) : [], total = words(body.join(' ')), limit = bodyWords(cfg, s);
         if (!body.length || body.length > 12) bad.push(`"${s.id}": "body" must be a list of paragraphs`);
         else if (body.some((x) => /<\/?[a-z][^>]*>|https?:\/\//i.test(x))) bad.push(`"${s.id}": "body" must hold no HTML and no web address`);
-        else if (total > limit * 1.5) bad.push(`"${s.id}": the body has ${total} words, and ${limit} is the limit`);
+        else if (total > limit * 2) bad.push(`"${s.id}": the body has ${total} words, and ${limit} is the limit`);
         else if (whole(s) && total < Math.min(limit * 0.3, sourceWords(s) * 0.4)) bad.push(`"${s.id}": the body has only ${total} words. The whole article is there, so tell its main content in about ${Math.min(limit, sourceWords(s))} words`);
         const dis = w.disagree ?? [];
         if (!Array.isArray(dis) || dis.some((d) => !s.sources.some((x) => x.id === d?.item) || typeof d.says !== 'string')) bad.push(`"${s.id}": "disagree" must list {"item","says"} with that story's item ids`);
