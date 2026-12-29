@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-30",
+  "languages": {
+    "vi": {
+      "stories": 12,
+      "rewritten": 6,
+      "dropped": [
+        {
+          "id": "2026-12-30-36bf4155",
+          "title": "In Nigeria’s repressed civic space, online organizing offers both refuge and risk ahead of elections",
+          "why": [
+            "Describe Adenike Akande as an international law and human rights practitioner, not as a lawyer.",
+            "Do not attribute the arrests of journalists and online commentators to Akande; the source states them as Global Voices background."
+          ]
+        }
+      ]
+    }
+  },
+  "made_at": "2026-12-29T22:04:57.496Z",
+  "sources_read": 23,
+  "sources_failed": [],
+  "considered": 74,
+  "chosen": 13,
+  "ai": {
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "by": [
+      "local agent"
+    ]
+  }
+}
