@@ -1,0 +1,398 @@
+{
+  "date": "2026-12-31",
+  "lang": "vi",
+  "made_at": "2026-12-30T22:06:10.143Z",
+  "topics": {
+    "architecture": "Kiến trúc phần mềm",
+    "cloud": "Cloud và vận hành",
+    "ai": "AI và công nghệ",
+    "finance": "Tài chính và thị trường",
+    "economy": "Kinh tế và lãi suất",
+    "science": "Khoa học",
+    "space": "Vũ trụ và vật lý",
+    "society": "Xã hội thế giới"
+  },
+  "stories": [
+    {
+      "id": "2026-12-31-8fae97a2",
+      "topic": "economy",
+      "mark": "one",
+      "headline": "Fed công bố biên bản cuộc họp FOMC ngày 8–9/12/2026",
+      "summary": "Ngày 30/12/2026, Cục Dự trữ Liên bang Mỹ (Fed) công bố biên bản cuộc họp của Ủy ban Thị trường Mở Liên bang (FOMC) diễn ra ngày 8–9/12/2026. Biên bản đã có trên website của Hội đồng Thống đốc, ở dạng HTML và PDF.",
+      "highlight": "Biên bản cuộc họp FOMC ngày 8–9/12/2026 đã được Fed công bố ngày 30/12/2026.",
+      "why": "Biên bản FOMC là tài liệu chính thức ghi lại cách Ủy ban đánh giá tình hình kinh tế và tài chính tại thời điểm họp.",
+      "body": [
+        "Fed cho biết hôm thứ Tư, ngày 30/12/2026, họ đã công bố biên bản cuộc họp FOMC diễn ra vào ngày 8–9/12/2026. Theo thông lệ, biên bản của mỗi cuộc họp định kỳ thường được đưa ra sau ba tuần kể từ ngày đưa ra quyết định chính sách. Thông cáo báo chí ghi giờ phát hành là 2 giờ chiều theo giờ miền Đông nước Mỹ (EST).",
+        "Thông cáo nhấn mạnh rằng các mô tả về điều kiện kinh tế và tài chính trong biên bản chỉ dựa trên thông tin mà Ủy ban có tại thời điểm họp. Người đọc có thể xem toàn văn biên bản, dạng HTML hoặc PDF, trên website của Hội đồng Thống đốc. Thông cáo không tóm tắt nội dung thảo luận hay quyết định cụ thể của cuộc họp, nên muốn biết chi tiết cần đọc trực tiếp biên bản."
+      ],
+      "sources": [
+        {
+          "name": "Federal Reserve",
+          "lang": "en",
+          "time": "2026-12-30T19:00:00.000Z",
+          "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-8f95ec3f",
+      "topic": "cloud",
+      "mark": "one",
+      "headline": "Kubernetes v1.38 giảm cấp phát bộ nhớ để tăng thông lượng ghi của API server",
+      "summary": "Theo blog Kubernetes, bản v1.38 tập trung giảm lượng bộ nhớ cấp phát cho mỗi yêu cầu của kube-apiserver. Thông lượng ghi Pod tăng từ 1.800 lên 4.800 QPS mà không thay đổi etcd. Đây mới là các bước đầu tiên.",
+      "highlight": "Kubernetes v1.38 tăng thông lượng ghi Pod từ 1.800 lên 4.800 QPS nhờ giảm cấp phát bộ nhớ, không cần thay đổi etcd.",
+      "why": "Bài viết cho thấy nút thắt của cụm lớn có thể nằm ở API server thay vì etcd, điều người vận hành cụm lớn nên biết.",
+      "body": [
+        "Khi một cụm Kubernetes lớn chậm đi, người ta thường nghi ngờ etcd. Bài viết trên blog Kubernetes cho rằng điều này không còn đúng từ nhiều năm nay, vì dự án đã ngừng yêu cầu đọc từ etcd những khối dữ liệu lớn không phân trang. Khi nút thắt đó được gỡ, một nghẽn khác lộ ra: kube-apiserver chạm giới hạn của bộ thu gom rác (garbage collector) trong ngôn ngữ Go. Theo bài, việc cập nhật một đối tượng phải giải mã, chuyển đổi, gộp và mã hóa lại toàn bộ đối tượng, có thể cấp phát gấp tới 150 lần kích thước gốc. Ngay một cập nhật nhỏ trạng thái Pod cũng có thể khiến kube-apiserver cấp phát hàng megabyte.",
+        "Theo bài, phần lớn công việc trong cụm là lan truyền những thay đổi nhỏ, nhưng Kubernetes lại truyền đi cả đối tượng. Một Pod thực tế có thể lên tới hàng chục kilobyte do sidecar, volume, quy tắc lập lịch và nhiều thành phần khác. Khi máy chủ bị quá tải, các đường dự phòng như liệt kê trực tiếp từ etcd, thử lại khi xung đột cập nhật và ngắt các luồng theo dõi bắt buộc lại làm tăng thêm việc phải làm. Theo bài, máy chủ có thể rơi vào trạng thái suy giảm kéo dài, cho đến khi lưu lượng từ client giảm đi hai đến ba lần.",
+        "Để xử lý, hai nhóm SIG API Machinery và SIG Scalability đã làm song song hai việc: giảm cấp phát trên đường xử lý thông thường và loại bỏ các đường dự phòng tốn kém. Bài cho biết mỗi yêu cầu trong bản này cấp phát ít hơn 30%; cập nhật và patch giảm 40%, còn theo dõi (watch) giảm 73%. Tính năng watch lists theo KEP-3157 được đưa lên mức GA trong v1.38. Chuỗi managedFields được dùng chung trong bộ nhớ, và KEP-5958 cho phép client và informer của control plane không tải trường này từ kube-apiserver.",
+        "Kết quả đo được là thông lượng ghi Pod đạt 4.800 QPS, tăng 2,7 lần so với 1.800 QPS trước đó, trong khi CPU của API server giảm 54% ở mức 1.000 QPS. Bài cũng cho biết các cải tiến này cho phép kiểm thử 5.000 nút đạt 4,5 GB tài nguyên Pod, gấp ba lần mức 1,5 GB của v1.37. Nhóm phát triển dùng bài benchmark BenchmarkRequestCost, đo byte và số lần cấp phát trên 132 kịch bản, cùng bộ kiểm thử ClusterLoader2 để kiểm tra QPS thực tế.",
+        "Về độ ổn định, một thay đổi là phục vụ kết quả xung đột từ cache. Khi một giao dịch ghi bị xung đột, máy chủ chờ watch cache đạt đúng revision rồi đọc đối tượng đã giải mã sẵn, thay vì giải mã nhiều lần. Bài nói tỷ lệ xung đột từng nhảy từ 5% lên 100% và làm giảm một nửa QPS bền vững; sau thay đổi, tỷ lệ này ổn định ở khoảng 15% ngay cả khi tăng QPS. Đánh đổi là độ trễ của giao dịch tăng lên. Thay đổi thứ hai theo KEP-6268 xử lý các watcher chậm: thay vì ngắt kết nối để client nối lại ồ ạt, máy chủ đưa watcher về trạng thái chưa đồng bộ, bắt kịp lịch sử ở chế độ nền, và theo bài, số lần ngắt giảm 100 lần. Bài cũng nhấn mạnh đây mới là các bước đầu tiên để giải quyết vấn đề."
+      ],
+      "sources": [
+        {
+          "name": "Kubernetes",
+          "lang": "en",
+          "time": "2026-12-29T18:30:00.000Z",
+          "title": "Kubernetes v1.38: Scaling API Server Write Throughput by Cutting Allocations",
+          "url": "https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/",
+          "whole": true,
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-a35881e9",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "Uber chuyển hồ dữ liệu 750 petabyte lên Google Cloud mà không dừng sản xuất",
+      "summary": "Theo InfoQ, Uber đã hoàn tất quá trình ba năm chuyển hồ dữ liệu (data lake) Hadoop 750 petabyte từ hạ tầng tại chỗ sang Google Cloud Platform. Các hoạt động sản xuất được duy trì liên tục trong suốt quá trình này.",
+      "highlight": "Uber đã chuyển 750 petabyte dữ liệu Hadoop lên Google Cloud trong ba năm mà không dừng sản xuất.",
+      "why": "Đây là một trường hợp thực tế về cách một tổ chức lớn chuyển hạ tầng dữ liệu quy mô khổng lồ mà vẫn giữ hệ thống chạy ổn định.",
+      "body": [
+        "Theo InfoQ, Uber đã hoàn tất việc chuyển hồ dữ liệu (data lake) dựa trên Hadoop, có dung lượng 750 petabyte, từ hạ tầng tại chỗ lên Google Cloud Platform sau ba năm. Bài viết cho biết các hoạt động sản xuất vẫn được duy trì liên tục trong suốt quá trình di chuyển.",
+        "Bài nêu một yếu tố then chốt là Uber vận hành hồ dữ liệu theo mô hình lai, trải rộng cả hạ tầng tại chỗ lẫn hạ tầng đám mây, và đây được xem là một phần lý do việc chuyển đổi thành công."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-30T17:00:00.000Z",
+          "title": "Uber Migrates its Huge Data Lake to the Cloud Without Halting Production",
+          "url": "https://www.infoq.com/news/2026/12/uber-data-lake-migration/",
+          "whole": false,
+          "author": "Sergio De Simone"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-c422f3e8",
+      "topic": "cloud",
+      "mark": "one",
+      "headline": "Chính phủ Mỹ yêu cầu đẩy nhanh chuyển sang mật mã hậu lượng tử",
+      "summary": "Chính phủ Mỹ đưa thêm hướng dẫn về các thuật toán mật mã nên được ưu tiên chuyển sang chuẩn PQC, sau tuyên bố chung ngày 2/12/2026. Thông cáo cho rằng các phát hiện toán học gần đây của các phòng thí nghiệm SI tiên phong của Mỹ làm một số mật mã khóa công khai truyền thống gặp rủi ro.",
+      "highlight": "Chính phủ Mỹ xếp DSA, các nhóm Diffie-Hellman lỗi thời và mật mã ghép cặp vào nhóm cần xử lý ngay.",
+      "why": "Hướng dẫn cho thấy các tổ chức, kể cả doanh nghiệp, nên xem lại thuật toán đang dùng để ưu tiên chuyển sang mật mã hậu lượng tử.",
+      "body": [
+        "Ngày 30/12/2026, NIST công bố thông cáo tiếp theo của chính phủ Mỹ, có các cơ quan Văn phòng Giám đốc Tình báo Quốc gia, Văn phòng Giám đốc An ninh mạng Quốc gia, NSA và CISA cùng ký. Thông cáo nói chính phủ đã xác định rằng các phát hiện toán học gần đây của các phòng thí nghiệm SI tiên phong của Mỹ đặt một số mật mã khóa công khai truyền thống trước rủi ro mới. Đánh giá này không thay đổi, và chính phủ kêu gọi đẩy nhanh việc chuyển sang mật mã hậu lượng tử (PQC) với mức độ khẩn cấp và ưu tiên cao hơn. Thông cáo không mô tả chi tiết các phát hiện đó.",
+        "Thông cáo này là phần tiếp theo của tuyên bố chung ngày 2/12/2026. Chính phủ nêu danh sách thuật toán nên được chuyển sang PQC trên lịch trình gấp rút, gồm DSA; các nhóm Diffie-Hellman đã lỗi thời, như nhóm IKE 22, 23 và 24; mật mã ghép cặp dựa trên đường cong elliptic (pairing-based); và mật mã trên trường nguyên tố dựa trên đường cong elliptic, khác với P-384 hoặc P-521, chẳng hạn EC DH P-256, EC DSA P-256 hoặc Ed25519. Thông cáo cũng nhắc Sắc lệnh 14412 (“Securing the Nation Against Advanced Cryptographic Attacks”) mà Tổng thống Trump ký vào tháng 6/2026.",
+        "Thông cáo xếp DSA, các nhóm Diffie-Hellman đã lỗi thời và mật mã ghép cặp vào nhóm dễ bị tổn thương nhất. Các hệ thống này cần được xử lý ngay bằng cách cấu hình hoặc cập nhật sang mật mã đã được phê duyệt, áp dụng biện pháp bù đắp loại bỏ khả năng bị tấn công, hoặc thêm lớp bảo vệ trong lúc chờ cập nhật đầy đủ. Mật mã đường cong elliptic cần được chuyển đổi nhanh theo hướng dẫn của NSA, NIST và CISA. Hệ thống có giá trị cao được ưu tiên trước, và việc xếp thứ tự còn xét đến rủi ro với dữ liệu nhạy cảm cần bảo mật lâu dài, khóa của hạ tầng tin cậy, mức độ tiếp xúc với tấn công từ bên ngoài và thời gian cần để chuyển đổi.",
+        "Chính phủ khuyến khích các tổ chức chuyển sang chuẩn PQC của NIST khi bảo vệ thông tin nhạy cảm, và nếu cần một bước trung gian thì chuyển sang các thuật toán vẫn được phép theo hướng dẫn mật mã đã sửa đổi của NIST. Các chủ hệ thống an ninh quốc gia nên chuyển sang CNSA 2.0, hoặc CNSA 1.0 cho đến khi có thể triển khai CNSA 2.0 trong môi trường của mình. Thông cáo kết thúc bằng việc nói Mỹ có nền tảng để dẫn đầu quá trình chuyển đổi này và khuyến nghị tham khảo hướng dẫn CSA của NSA."
+      ],
+      "sources": [
+        {
+          "name": "NIST",
+          "lang": "en",
+          "time": "2026-12-30T12:00:00.000Z",
+          "title": "USG Follow-Up Joint Statement on Post Quantum Cryptography",
+          "url": "https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography",
+          "whole": true,
+          "author": "Ben P. Stein"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-7f54bf69",
+      "topic": "space",
+      "mark": "one",
+      "headline": "NASA sắp thử đổ nhiên liệu tên lửa SLS trước sứ mệnh Artemis III",
+      "summary": "Từ không sớm hơn thứ Tư, 6/1, NASA sẽ thử đổ nhiên liệu cho tên lửa SLS cấu hình short stack trên bệ phóng 39B. Thử nghiệm dừng trước khi nhóm lửa, nhằm kiểm tra hệ thống mặt đất và luyện tập quy trình cho Artemis III.",
+      "highlight": "NASA sẽ thử đổ nhiên liệu cho tên lửa SLS cấu hình short stack từ thứ Tư, 6/1, dừng trước khi nhóm lửa.",
+      "why": "Đợt thử là bước chuẩn bị trực tiếp cho Artemis III, sứ mệnh đòi hỏi phối hợp phóng ba tên lửa lớn và đội mặt đất rất thành thạo.",
+      "body": [
+        "Trước khi Artemis III đưa các phi hành gia Randy Bresnik, Andre Douglas, Frank Rubio và phi hành gia ESA Luca Parmitano thử các mục tiêu hội hợp và ghép nối trên quỹ đạo thấp của Trái Đất với phiên bản thử của các hệ thống hạ cánh thương mại, đội phóng tại Trung tâm Vũ trụ Kennedy cùng các đội hỗ trợ trên cả nước sẽ đổ nhiên liệu thử cho tên lửa SLS cấu hình short stack, không sớm hơn thứ Tư, 6/1. Cấu hình này gồm tầng lõi và hai tên lửa đẩy rắn, không có khối đệm và tàu Orion. NASA đã đưa tên lửa ra bệ 39B ngày 28/12.",
+        "Tại bệ phóng, đội sẽ nạp hydro lỏng và oxy lỏng vào tầng lõi để kiểm tra các giao diện ngắt kết nối nhanh mới, do NASA tự chế tạo, và thử quy trình nạp nhiên liệu đã cập nhật cho cấu hình này. Bài viết cho biết Artemis III cần phối hợp phóng ba tên lửa lớn và phức tạp, nên thử nghiệm này là cơ hội sớm để kiểm tra tên lửa và hệ thống mặt đất, đồng thời giữ các đội ở trạng thái thành thạo.",
+        "Đợt thử gồm đếm ngược đầu cuối, tức mười phút cuối cùng, đưa áp suất các bể tầng lõi lên mức bay và thử các giao diện ngắt nhanh dưới áp suất và tải tương tự một lần phóng thật. Kỹ sư sẽ đo rò rỉ tại các giao diện, tiếp tục đếm tới T-30 giây, khi bộ điều khiển phóng tự động tiếp quản. Sau đó, đồng hồ quay lại T-10 phút để thử thêm, như kiểm tra áp suất đường ống cryogenic hỗ trợ mặt đất và các kịch bản dự phòng dùng hệ thống thứ cấp.",
+        "Bài giải thích “L-” là thời gian còn lại đến lúc cất cánh, còn “T-” là chuỗi sự kiện đã định trong đếm ngược. Các điểm dừng (hold) cho phép đội canh đúng cửa sổ phóng. Trong đợt thử này, đội luyện tập các quy tắc dừng: có thể giữ ở T-6 phút trong suốt cửa sổ phóng, trừ sáu phút cần để phóng; nếu dừng giữa T-6 phút và T-1 phút 30 giây thì được giữ tối đa ba phút, còn lâu hơn sẽ quay về T-10 phút. Sau khi đã chuyển cho bộ điều khiển tự động, mọi sự cố làm dừng đếm ngược sẽ kết thúc lần phóng trong ngày.",
+        "Theo bài, thử nghiệm dừng trước khi nhóm lửa và cất cánh, nhưng công việc dẫn tới điểm đó bám sát một lần phóng thật. Dữ liệu thu được sẽ giúp đánh giá hệ thống tên lửa và mặt đất trong điều kiện giống phóng thật, đồng thời giữ đội luôn thành thạo khi chuẩn bị cho chiến dịch phóng Artemis III."
+      ],
+      "sources": [
+        {
+          "name": "NASA",
+          "lang": "en",
+          "time": "2026-12-30T19:21:39.000Z",
+          "title": "NASA’s Artemis III Short Stack Tanking Test Countdown Explained",
+          "url": "https://www.nasa.gov/missions/artemis/nasas-artemis-iii-short-stack-tanking-test-countdown-explained/",
+          "whole": true,
+          "author": "Antonia Jaramillo"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-eab8e488",
+      "topic": "finance",
+      "mark": "one",
+      "headline": "Nhà đầu tư dài hạn cũng có thể khuếch đại căng thẳng trái phiếu chính phủ",
+      "summary": "Một ghi chú của Fed (FEDS Notes) cho rằng quỹ hưu trí và công ty bảo hiểm, thường được xem là người mua ổn định, vẫn có thể khuếch đại biến động lợi suất trái phiếu chính phủ. Ghi chú dựa trên hai đợt ở Nhật Bản năm 2026 và Anh năm 2022.",
+      "highlight": "Theo Fed, nhà đầu tư dài hạn có thể khuếch đại căng thẳng trái phiếu chính phủ khi họ rút lui hoặc không kịp bơm vốn.",
+      "why": "Ghi chú cho thấy nhà đầu tư thường được xem là ổn định vẫn có thể gây rủi ro cho thị trường trái phiếu, điều nhà giám sát và nhà đầu tư cần cân nhắc.",
+      "body": [
+        "Ghi chú của Sirio Aramonte, Juan M. Londono và Viktors Stebunovs, công bố ngày 30/12/2026, cho rằng mất cân bằng thanh khoản trên thị trường trái phiếu chính phủ có thể khuếch đại biến động lợi suất, và việc hiểu cơ chế này quan trọng với nhà hoạch định chính sách. Theo ghi chú, nhà đầu tư dài hạn có thể góp phần vào mất cân bằng theo hai cách: họ tạm rút khỏi phân khúc mà mình là người mua biên khi bảng cân đối bị ràng buộc, hoặc tác động gián tiếp qua các phương tiện đầu tư liên kết có đòn bẩy, vốn có thể bán tháo khi căng thẳng.",
+        "Ghi chú xét hai đợt. Ở Nhật Bản, ngày 20/1/2026, theo báo cáo thị trường, lợi suất trái phiếu chính phủ (JGB) tăng vọt sau một phiên đấu thầu trái phiếu kỳ hạn dài có cầu yếu hơn dự kiến, ngay sau khi Thủ tướng công bố kế hoạch mở rộng tài khóa. Lợi suất kỳ hạn 30 và 40 năm tăng mạnh hơn hẳn, nơi bảo hiểm nhân thọ thường là người mua truyền thống, nhưng đã đảo chiều trong vòng một tuần. Chỉ số TOPIX giảm 0,8% trong ngày và đồng yen ổn định, nên ghi chú cho rằng đợt này phản ánh việc đánh giá lại nền tảng tài khóa ở mức hạn chế. Theo báo cáo thị trường, áp lực bán ở kỳ hạn rất dài gặp nhu cầu yếu từ bảo hiểm nhân thọ, và việc các quỹ phòng hộ gỡ vị thế khiến biến động thêm mạnh.",
+        "Ghi chú cho rằng bảo hiểm nhân thọ có thể đã giảm khả năng và ý chí mua, một phần do lỗ trên danh mục JGB tích lũy từ năm 2023, và cơ quan giám sát tài chính Nhật Bản đã tăng cường xem xét các khoản lỗ chưa thực hiện. Đợt ở Anh vào tháng 9/2022 khác hẳn. Lợi suất gilt tăng mạnh sau gói tài khóa làm tăng thâm hụt ngân sách, bảng Anh giảm rõ và cổ phiếu Anh giảm 4% trước khi Ngân hàng Anh mua trái phiếu vào cuối tháng. Các quỹ LDI, dùng để phòng hộ rủi ro lãi suất cho quỹ hưu trí, nắm hơn 10% trái phiếu gilt năm 2022 và buộc phải bán khi thua lỗ và nhận lệnh ký quỹ bổ sung.",
+        "Dù một số quỹ hưu trí có tiền mặt và sẵn sàng bơm vốn cho các quỹ LDI, họ không thể làm nhanh do chậm trễ vận hành và vấn đề người hưởng lợi không trả phí (free-rider). Vì nhiều quỹ hưu trí cùng đầu tư vào một quỹ LDI, mỗi bên có ít động lực là người đầu tiên bơm vốn. Bán tháo chỉ dịu xuống khi Ngân hàng Anh mua gilt với mục tiêu rõ ràng là khôi phục hoạt động thị trường. Ghi chú nói đây là đặc điểm của hệ thống hưu trí Anh, gồm đòn bẩy cao, nhiệm vụ đầu tư hẹp và quyền sở hữu tập trung, và các điều kiện này không phổ biến ở nhiều nước.",
+        "Từ hai đợt này, ghi chú đưa ra ba bài học cho giám sát ổn định tài chính. Thứ nhất, khuếch đại có thể đến cả từ nhà đầu tư vốn được xem là ổn định, không chỉ từ bán tháo của nhà đầu tư có đòn bẩy. Thứ hai, nó có thể đi qua các liên kết hợp đồng và vận hành khó phát hiện trước. Thứ ba, cần xem căng thẳng lan rộng hay chỉ tập trung ở một phân khúc do nhóm nhà đầu tư cụ thể chi phối. Ghi chú cũng lưu ý nghiên cứu về rút lui do ràng buộc bảng cân đối hiện chủ yếu tập trung vào dealer và ngân hàng, nên giám sát nên nhìn vào cơ chế gốc thay vì hình thức trung gian."
+      ],
+      "sources": [
+        {
+          "name": "Federal Reserve (FEDS Notes)",
+          "lang": "en",
+          "time": "2026-12-30T19:50:00.000Z",
+          "title": "FEDS Note: From steady buyers to amplifiers: Long-term investors and sovereign-bond stress",
+          "url": "https://www.federalreserve.gov/econres/notes/feds-notes/from-steady-buyers-to-amplifiers-long-term-investors-and-sovereign-bond-stress-20261230.html",
+          "whole": true
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-7331437d",
+      "topic": "space",
+      "mark": "one",
+      "headline": "Sự sống trên Sao Hỏa có thể ẩn chỉ cách bề mặt vài milimét",
+      "summary": "Theo ScienceDaily, sự sống trên Sao Hỏa có thể ẩn nấp chỉ vài milimét dưới bề mặt, hút nước từ không khí và ở trạng thái ngủ gần như suốt năm sao Hỏa. Các nhà khoa học đã nêu năm chiến lược sinh tồn có thể giúp định hướng việc tìm kiếm vi sinh vật sống.",
+      "highlight": "Sự sống trên Sao Hỏa có thể ẩn chỉ vài milimét dưới bề mặt, hút nước từ không khí và ngủ gần suốt năm.",
+      "why": "Nghiên cứu có thể giúp định hướng cách tìm kiếm vi sinh vật sống trên Sao Hỏa, một mục tiêu lớn của khoa học hành tinh.",
+      "body": [
+        "Theo ScienceDaily, sự sống trên Sao Hỏa có thể đang ẩn nấp chỉ cách bề mặt vài milimét. Bài viết cho biết sinh vật này có thể hút nước từ không khí và duy trì trạng thái ngủ gần như suốt một năm sao Hỏa.",
+        "Các nhà khoa học đã phác thảo năm chiến lược sinh tồn đáng chú ý. Theo bài, những chiến lược này có thể giúp định hướng việc tìm kiếm vi sinh vật sống trên Sao Hỏa."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-30T15:49:22.000Z",
+          "title": "Life on Mars could be hiding just millimeters beneath the surface",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261230080907.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-1a98027c",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "Agoda dùng RSQL trong URL để chia sẻ trạng thái bộ lọc phức tạp",
+      "summary": "Theo InfoQ, Agoda quản lý trạng thái bộ lọc bằng RSQL trong URL ở hệ thống Supply CRM nội bộ, để các màn hình lọc phức tạp có thể chia sẻ và lưu dấu trang. Frontend và backend phân tích độc lập một biểu thức lọc chung, còn truy vấn động được bảo vệ bằng ràng buộc tham số SQL.",
+      "highlight": "Agoda đưa trạng thái bộ lọc phức tạp vào URL bằng RSQL, để các màn hình lọc có thể chia sẻ và lưu dấu trang.",
+      "why": "Đây là ví dụ về cách thiết kế trạng thái giao diện trong ứng dụng nội bộ mà vẫn chú ý đến an toàn khi thực thi truy vấn.",
+      "body": [
+        "Theo InfoQ, Agoda đã áp dụng cách quản lý trạng thái bộ lọc dựa trên RSQL trong hệ thống Supply CRM nội bộ. Mục tiêu là làm cho các màn hình lọc phức tạp có thể chia sẻ và lưu thành dấu trang.",
+        "Bài cho biết cách làm này dùng một biểu thức lọc chung, và phần frontend cùng backend phân tích nó một cách độc lập. Các ánh xạ do ứng dụng kiểm soát và ràng buộc tham số SQL được dùng để bảo vệ việc thực thi truy vấn động."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-30T14:49:00.000Z",
+          "title": "Agoda Simplifies Complex Filter State Management with RSQL in URLs",
+          "url": "https://www.infoq.com/news/2026/12/agoda-rsql-filter-state/",
+          "whole": false,
+          "author": "Leela Kumili"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-0edf2301",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "MatrixHub giúp vLLM tải mô hình một lần rồi dùng chung cho mọi bản sao",
+      "summary": "Theo bài trên blog CNCF, khi cụm vLLM mở rộng, mỗi nút GPU mới thường tải lại cùng một mô hình từ Hugging Face Hub. MatrixHub, một registry mô hình tự host tương thích API của Hugging Face, lưu trọng số trong mạng nội bộ, và vLLM chỉ cần đổi biến HF_ENDPOINT.",
+      "highlight": "Chỉ cần đặt biến HF_ENDPOINT trỏ tới MatrixHub trong mạng nội bộ, các lần tải sau sẽ lấy từ bộ nhớ đệm nội bộ.",
+      "why": "Nếu cụm suy luận thường xuyên mở rộng, lưu mô hình trong mạng nội bộ có thể rút ngắn thời gian khởi động của các bản sao mới.",
+      "body": [
+        "Khi một cụm vLLM mở rộng, mỗi nút GPU mới thường tải cùng một mô hình từ Hugging Face Hub công cộng. Đây là một trong những nút thắt khởi động phổ biến nhất khi tự chạy suy luận. Bài viết nêu ví dụ một mô hình 70 tỷ tham số có thể nặng hơn 130 GB, nên mỗi lần tải đều chậm và có thể làm nghẽn băng thông ra ngoài của cụm. Bài giới thiệu MatrixHub, một dự án CNCF Sandbox, là registry mô hình mã nguồn mở tự host, tương thích API của Hugging Face Hub.",
+        "Cách làm là đặt biến HF_ENDPOINT trỏ tới một instance MatrixHub trong mạng nội bộ. vLLM vẫn dùng cùng tên kho mô hình, nhưng trọng số được lấy từ bộ nhớ đệm nội bộ. Bài nêu ba lợi ích chính. Thứ nhất, không cần đổi mã phía client, vì vLLM, SGLang, hf download và hf upload đều dùng giao thức Hugging Face. Thứ hai, yêu cầu đầu tiên sẽ kéo mô hình từ nguồn gốc và lưu lại, các nút sau đọc qua mạng nội bộ. Thứ ba, cách này dùng được cả khi có Internet lẫn khi môi trường bị cách ly. MatrixHub còn quản lý theo dự án, với vai trò, token truy cập và tài khoản robot.",
+        "Theo các bước trong bài, MatrixHub có thể triển khai bằng Docker Compose trên một máy, dùng SQLite mặc định, hoặc bằng Helm chart trên Kubernetes. Sau khi đăng nhập bằng tài khoản mặc định và đổi mật khẩu, người quản trị tạo một registry đích trỏ tới Hugging Face, rồi tạo dự án proxy tên Qwen để phục vụ mô hình Qwen/Qwen3-0.6B. Dự án công khai cho phép các nút suy luận tải mà không cần thông tin đăng nhập; dự án riêng tư cần token truy cập hoặc tài khoản robot.",
+        "Bài ghi lại một lần thử với Qwen/Qwen3-0.6B: 1,5 GB trọng số được tải với tốc độ 91 MB/s trong 16,7 giây. Bài cũng so sánh với một đường Internet bị giới hạn băng thông, nhưng cột tải trực tiếp trong bảng là giả định minh họa, không phải số đo. Theo bài, các lần tải sau khi mô hình đã được lưu đệm nhanh hơn nhiều. Khi triển khai thực tế, bài khuyến nghị đặt HF_ENDPOINT như biến môi trường trên container vLLM thay vì export trong shell.",
+        "Phần cuối cho biết MatrixHub được chấp nhận vào CNCF Sandbox ngày 28/9/2026 và hoàn tất onboarding ngày 11/12/2026. Sau onboarding, thương hiệu và tên miền matrixhub.ai thuộc Linux Foundation; hai kho mã nguồn matrixhub và hfd yêu cầu DCO sign-off và được quét giấy phép bên thứ ba. Tài liệu quản trị, chính sách bảo mật và danh sách người duy trì dự án đều được công khai. Dự án dùng giấy phép Apache 2.0, phát triển công khai trên GitHub và có kênh #matrixhub trên CNCF Slack."
+      ],
+      "sources": [
+        {
+          "name": "CNCF",
+          "lang": "en",
+          "time": "2026-12-30T21:45:28.000Z",
+          "title": "Pull once, serve every replica: faster vLLM model loading with MatrixHub",
+          "url": "https://www.cncf.io/blog/2026/12/30/pull-once-serve-every-replica-faster-vllm-model-loading-with-matrixhub/",
+          "whole": true,
+          "author": "Yiting Jiang, Software Engineer at DaoCloud and MatrixHub maintainer",
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-9fdfa66d",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Lá dâu tây bỏ đi có thể giúp bảo vệ tế bào não trong bệnh Parkinson",
+      "summary": "Theo ScienceDaily, lá dâu tây chứa nhiều polyphenol chống oxy hóa hơn chính quả và có thể giúp bảo vệ tế bào não khỏi tổn thương liên quan đến Parkinson. Trên chuột có triệu chứng giống Parkinson, chiết xuất từ lá cải thiện vận động và giảm tổn thương tế bào thần kinh.",
+      "highlight": "Chiết xuất lá dâu tây giúp chuột có triệu chứng giống Parkinson vận động tốt hơn và giảm tổn thương tế bào thần kinh.",
+      "why": "Kết quả trên chuột mở ra một hướng nghiên cứu mới về bệnh Parkinson, và việc tận dụng phụ phẩm nông nghiệp cũng đáng chú ý.",
+      "body": [
+        "Theo ScienceDaily, lá dâu tây chứa nhiều polyphenol chống oxy hóa hơn chính quả, và các polyphenol này có thể giúp bảo vệ tế bào não khỏi tổn thương liên quan đến bệnh Parkinson. Các nhà nghiên cứu thử nghiệm trên chuột có triệu chứng giống Parkinson và thấy chiết xuất từ lá dâu tây cải thiện vận động, đồng thời giảm tổn thương tế bào thần kinh.",
+        "Bài viết cho rằng lá dâu tây là phần bị bỏ đi, nên kết quả này gợi ý một nguồn phụ phẩm có thể được tận dụng. Đây là nghiên cứu trên chuột, nên chưa thể coi là bằng chứng cho người bệnh Parkinson."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-30T13:40:21.000Z",
+          "title": "Scientists discover how discarded strawberry leaves could help fight Parkinson’s",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261230080901.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-0e3c0fe9",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Bước đột phá LED “bất khả thi” có thể thay đổi nhiều lĩnh vực",
+      "summary": "Theo ScienceDaily, các nhà khoa học đã vượt qua một rào cản cơ bản trong điện tử bằng các “ăng-ten phân tử” nhỏ, giúp hạt nano cách điện phát ra ánh sáng rất tinh khiết. Bài viết nêu các ứng dụng tiềm năng trong phát hiện ung thư, chụp ảnh mô sâu và truyền dữ liệu tốc độ cao.",
+      "highlight": "Các nhà khoa học dùng ăng-ten phân tử để làm hạt nano cách điện phát ra ánh sáng rất tinh khiết.",
+      "why": "Bài viết nêu các ứng dụng tiềm năng trong y sinh và truyền dữ liệu, nên đây là một bước tiến đáng theo dõi.",
+      "body": [
+        "Theo ScienceDaily, các nhà khoa học đã vượt qua một rào cản cơ bản trong điện tử bằng cách dùng những “ăng-ten phân tử” rất nhỏ. Các ăng-ten này giúp các hạt nano vốn cách điện phát ra ánh sáng có độ tinh khiết rất cao.",
+        "Bài viết cho rằng bước tiến này có thể mở ra các công nghệ mạnh mẽ mới, trong đó có phát hiện ung thư, chụp ảnh mô sâu và truyền dữ liệu tốc độ cao."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-29T23:07:29.000Z",
+          "title": "The “impossible” LED breakthrough that could change everything",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261222034215.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-7cea9992",
+      "topic": "economy",
+      "mark": "one",
+      "headline": "Nghiên cứu: phân mảnh thương mại làm thay đổi chuỗi giá trị toàn cầu ra sao",
+      "summary": "Một bài báo trên arXiv mô hình hóa 44 nền kinh tế và 56 ngành, cho thấy phân mảnh thương mại và đưa sản xuất về trong nước làm thay đổi cả năng suất lẫn mức độ dao động kinh tế. Theo nghiên cứu, thuế quan khu vực trên 108% có thể gây tác dụng ngược.",
+      "highlight": "Nghiên cứu cho rằng thuế quan khu vực trên 108% có thể làm xấu thêm cả tổn thất lẫn bất ổn trong chuỗi giá trị toàn cầu.",
+      "why": "Nghiên cứu cho thấy chính sách thương mại và việc đưa sản xuất về trong nước có thể làm thay đổi mức độ dao động kinh tế, liên quan đến cả chính sách lẫn doanh nghiệp.",
+      "body": [
+        "Bài báo trên arXiv định lượng cách phân mảnh thương mại và tái đưa sản xuất về trong nước làm thay đổi cả năng suất xác định lẫn tổn thất ngẫu nhiên bậc hai (Mean Sinking) trong chuỗi giá trị toàn cầu. Nhóm tác giả xây dựng mạng sản xuất lồng nhau ba tầng trên 44 nền kinh tế và 56 ngành, và ước lượng các độ co giãn từ dữ liệu WIOD giai đoạn 2000–2014.",
+        "Theo nghiên cứu, chuỗi giá trị toàn cầu giúp giảm biến động trên cả 44 nền kinh tế. Khoảng 73% tác động bất ổn của mô hình Armington nằm ở điểm nối giữa hàng nội địa và hàng nhập khẩu. Các nền kinh tế được chia thành nhóm chủ đạo bởi cơ chế gộp (17 trên 44) và nhóm chủ đạo bởi điểm nối (27 trên 44), theo kỳ vọng.",
+        "Dưới thuế quan khu vực, khoảng hai phần ba tác động bất ổn tăng thêm theo nghiên cứu đến từ việc tỷ trọng chi phí trung gian phình ra bên trong tầng thứ nhất. Nghiên cứu cũng cho biết thuế quan khu vực trên 108% có thể gây hiện tượng vượt mức: làm xấu thêm tổn thất ngẫu nhiên ngay cả khi đã bản địa hóa hoàn toàn, và làm tăng tổn thất xác định tới 38% so với hàm Cobb–Douglas."
+      ],
+      "sources": [
+        {
+          "name": "arXiv",
+          "lang": "en",
+          "time": "2026-12-30T05:00:00.000Z",
+          "title": "Endogenous Global Value Chain Reconfiguration: The Role of Trade Fragmentation",
+          "url": "https://arxiv.org/abs/2612.46530",
+          "whole": false,
+          "author": "Jiyoung Kim, Satoshi Nakano, Kazuhiko Nishimura"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-cd74f4a9",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Động đất Myanmar 2025 cho thấy đứt gãy có thể trượt theo đường cong",
+      "summary": "Theo ScienceDaily, các nhà khoa học phân tích đoạn ghi hình về trận động đất Myanmar năm 2025 và ghi nhận bằng chứng hình ảnh đầu tiên rằng đứt gãy địa chất có thể trượt theo đường cong. Phát hiện này xác nhận một lý thuyết địa chất lâu đời.",
+      "highlight": "Đoạn ghi hình trận động đất Myanmar 2025 cho thấy đứt gãy có thể trượt theo đường cong, lần đầu có bằng chứng hình ảnh.",
+      "why": "Phát hiện có thể giúp cải thiện các mô hình về hành vi động đất và rủi ro địa chấn trong tương lai.",
+      "body": [
+        "Theo ScienceDaily, các nhà khoa học đã phân tích đoạn ghi hình ấn tượng về trận động đất Myanmar năm 2025. Họ cho rằng đây là bằng chứng hình ảnh đầu tiên cho thấy các đứt gãy động đất có thể trượt theo đường cong. Bài viết nói phát hiện này xác nhận một lý thuyết địa chất lâu đời, và có thể giúp cải thiện các mô hình về hành vi động đất cũng như rủi ro địa chấn trong tương lai."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-29T12:31:37.000Z",
+          "title": "The Earth didn’t just crack, it curved. And it was caught on camera",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261221234750.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-36bf4155",
+      "topic": "society",
+      "mark": "one",
+      "headline": "Không gian dân sự Nigeria vẫn bị đàn áp, người trẻ dồn sang mạng trước bầu cử",
+      "summary": "Theo báo cáo CIVICUS Monitor 2026, Nigeria giữ mức “bị đàn áp” với 40 trên 100 điểm, năm thứ tám liên tiếp. Trước tổng tuyển cử 2027, người trẻ tổ chức trên mạng vì xuống đường có rủi ro; luật Tội phạm mạng và giám sát có thể khiến nhiều người tự kiểm duyệt, theo luật sư Adenike Akande.",
+      "highlight": "Nigeria giữ mức “bị đàn áp” với 40 trên 100 điểm trong báo cáo CIVICUS 2026, năm thứ tám liên tiếp.",
+      "why": "Tình hình không gian dân sự ảnh hưởng đến cách người dân tham gia bầu cử, và theo một luật sư nhân quyền, rủi ro từ luật có thể khiến nhiều người tự kiểm duyệt.",
+      "body": [
+        "Theo bài trên Global Voices, báo cáo People Power Under Attack 2026 của CIVICUS Monitor xếp Nigeria vào nhóm “bị đàn áp” với 40 trên 100 điểm, năm thứ tám liên tiếp. Báo cáo ghi nhận 3.888 vi phạm quyền tự do dân sự tại 194 quốc gia và vùng lãnh thổ, và cho biết 77,2% dân số thế giới sống trong không gian dân sự bị đàn áp hoặc đóng. Trong khu vực Tây Phi, Nigeria đứng sau Ghana và Liberia (đều 60 điểm). Côte d’Ivoire (50), Gambia (48), Sierra Leone (47) và Benin (45) cũng đều ở mức “bị cản trở”.",
+        "Với người trẻ đang tổ chức cho tổng tuyển cử vào tháng 1/2027, con số này phản ánh thực tế hằng ngày. Nhiều nhóm thanh niên coi internet là nơi chính để vận động, vì xuống đường có rủi ro thể chất nghiêm trọng. Sharon Imoukhuede, người điều phối Take Back Naija, nói: “Người Nigeria thích nền tảng số không phải vì lười hay thiếu kỹ năng, mà vì nỗi sợ, và nỗi sợ đó có lý.” Bà cho rằng mạng giúp giảm mạnh chi phí điều phối, nhưng cũng nói: “Chúng tôi có thể vận động trên mạng, nhưng phải chuyển thành hành động ngoài đời.”",
+        "Các nhà báo và người bình luận trực tuyến từng bị bắt, giam giữ và truy tố theo Đạo luật Tội phạm mạng vì bài viết về vấn đề công cộng. Luật sư nhân quyền Adenike Akande cho rằng sự đe dọa truy tố có thể khiến nhiều người tự kiểm duyệt: khi ranh giới giữa biểu đạt được bảo vệ và tội phạm mạng không rõ, họ “có thể chọn im lặng”. Bà gọi mức phạt theo mục 24(1), tới 7 triệu naira (khoảng 5.034 USD) và ba năm tù, là không tương xứng. Các quy định về nghe lén liên lạc hợp pháp và Đạo luật Phòng chống khủng bố cũng cho phép chặn liên lạc trong điều kiện nhất định.",
+        "Bài cũng nêu một điều tra của VEZA cho rằng công quỹ đã tài trợ các công cụ giám sát nhắm vào người chỉ trích, và cáo buộc chúng được dùng để xác định người tham gia biểu tình #EndBadGovernance năm 2024. Một nghiên cứu của Dataphyte tháng 2/2026 cho thấy 75% trong số 169 người được hỏi biết khái niệm quyền số, nhưng chỉ 55% biết các luật cụ thể. Một dự luật về viện trợ nước ngoài đang bị các tổ chức dân sự phản đối vì có nguy cơ hạn chế hoạt động độc lập.",
+        "Bà Akande đề nghị luật tội phạm mạng phải được định nghĩa hẹp, có giám sát độc lập đối với hoạt động giám sát, và có một tòa án độc lập. Aminu Bako Abubakar, cán bộ chương trình của Internet for Rights, khuyến nghị quốc tế hóa các lạm dụng và xây dựng hiểu biết pháp luật trong cộng đồng trực tuyến, vì theo ông chính phủ nhạy cảm quá mức với áp lực quốc tế. Khi Nigeria tiến tới năm 2027, câu hỏi là người dân có thể tham gia trên mạng mà không sợ bị giám sát, đe dọa hay truy tố hay không."
+      ],
+      "sources": [
+        {
+          "name": "Global Voices",
+          "lang": "en",
+          "time": "2026-12-29T08:46:36.000Z",
+          "title": "In Nigeria’s repressed civic space, online organizing offers both refuge and risk ahead of elections",
+          "url": "https://globalvoices.org/2026/12/29/in-nigerias-repressed-civic-space-online-organizing-offers-both-refuge-and-risk-ahead-of-elections/",
+          "whole": true,
+          "author": "Pamela Ephraim",
+          "licence": {
+            "name": "CC BY 3.0",
+            "url": "https://creativecommons.org/licenses/by/3.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-726a9d01",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "Streamhouse và Apache Fluss: đánh đổi và hướng tiến hóa của kiến trúc luồng dữ liệu",
+      "summary": "Theo InfoQ, Giannis Polyzos và Anton Borisov giới thiệu Apache Fluss, công cụ lưu trữ luồng mã nguồn mở cho kiến trúc Streamhouse. Hai diễn giả cho rằng coi luồng như bảng có thể truy vấn giúp đơn giản hóa xử lý trạng thái với Flink và thống nhất phân tích thời gian thực với khối lượng công việc AI.",
+      "highlight": "Apache Fluss coi luồng dữ liệu như bảng có thể truy vấn, theo hai diễn giả trong bài trình bày trên InfoQ.",
+      "why": "Bài nêu cách Streamhouse hướng tới việc gộp xử lý luồng, phân tích thời gian thực và khối lượng công việc AI trong cùng một nền tảng.",
+      "body": [
+        "Theo InfoQ, Giannis Polyzos và Anton Borisov trình bày về Apache Fluss, một công cụ lưu trữ luồng dữ liệu mã nguồn mở được thiết kế cho kiến trúc Streamhouse. Theo bài, cách làm này coi các luồng như bảng có thể truy vấn, được hỗ trợ bởi Apache Arrow và RocksDB, cùng cơ chế phân tầng sang lakehouse kiểu zero-copy. Hai diễn giả cho rằng cách này giúp đơn giản hóa xử lý trạng thái với Flink, cắt giảm chi phí mạng nhờ cắt tỉa phía máy chủ, và thống nhất phân tích thời gian thực với khối lượng công việc AI."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-30T11:00:00.000Z",
+          "title": "Presentation: The Rise of the Streamhouse: Idea, Trade-Offs, and Evolution",
+          "url": "https://www.infoq.com/presentations/apache-fluss-streamhouse-streaming-lakehouse/",
+          "whole": false,
+          "author": "Giannis Polyzos, Anton Borisov"
+        }
+      ]
+    }
+  ]
+}
