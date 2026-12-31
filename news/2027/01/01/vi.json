@@ -1,0 +1,364 @@
+{
+  "date": "2027-01-01",
+  "lang": "vi",
+  "made_at": "2026-12-31T22:03:36.288Z",
+  "topics": {
+    "architecture": "Kiến trúc phần mềm",
+    "cloud": "Cloud và vận hành",
+    "ai": "AI và công nghệ",
+    "finance": "Tài chính và thị trường",
+    "science": "Khoa học",
+    "space": "Vũ trụ và vật lý",
+    "society": "Xã hội thế giới"
+  },
+  "stories": [
+    {
+      "id": "2027-01-01-868d8377",
+      "topic": "space",
+      "mark": "one",
+      "headline": "NASA đưa tên lửa SLS cấu hình rút gọn của Artemis III ra bệ phóng",
+      "summary": "Ngày 28/12/2026, NASA đưa tên lửa Hệ thống phóng vũ trụ (SLS) cấu hình rút gọn của sứ mệnh Artemis III từ Tòa nhà Lắp ráp Phương tiện ra Bệ phóng 39B tại Florida. Đợt thử sẽ kiểm tra hệ thống nạp đẩy và diễn tập quy trình đếm ngược.",
+      "highlight": "Đợt thử với cấu hình rút gọn kiểm tra hệ thống nạp đẩy và quy trình đếm ngược trước sứ mệnh Artemis III.",
+      "why": "Artemis III là bước chuẩn bị cho các chuyến hạ cánh có người lái lên Mặt Trăng, theo mô tả của NASA.",
+      "body": [
+        "Theo NASA, tên lửa SLS của sứ mệnh Artemis III, gồm tầng lõi và hai tên lửa đẩy rắn, đã được đưa từ Tòa nhà Lắp ráp Phương tiện ra Bệ phóng 39B tại Trung tâm Vũ trụ Kennedy ở Florida vào ngày 28/12/2026. Cấu hình này được gọi là “short stack”.",
+        "Đợt thử sắp tới sẽ kiểm tra phần cứng nạp đẩy nhiên liệu đã được thiết kế lại và diễn tập các quy trình đếm ngược trước khi bay Artemis III.",
+        "Artemis III sẽ đưa bốn phi hành gia lên quỹ đạo Trái Đất thấp bằng tàu Orion. Nhiệm vụ nhằm thử khả năng gặp gỡ và ghép nối với các phiên bản thử nghiệm của hệ thống hạ cánh có người lái do doanh nghiệp thương mại phát triển, như bước chuẩn bị cho các chuyến hạ cánh có người lái lên Mặt Trăng trong tương lai."
+      ],
+      "sources": [
+        {
+          "name": "NASA",
+          "lang": "en",
+          "time": "2026-12-31T15:38:20.000Z",
+          "title": "Artemis III SLS Short Stack Rolls Out",
+          "url": "https://www.nasa.gov/image-article/artemis-iii-sls-short-stack-rolls-out/",
+          "whole": true,
+          "author": "HQ Web Team"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-cfc56d27",
+      "topic": "space",
+      "mark": "one",
+      "headline": "Kính Webb tìm thấy dấu vết biến đổi bên trong một ngôi sao vài giờ trước khi phát nổ",
+      "summary": "Theo ScienceDaily, Kính viễn vọng không gian James Webb có bằng chứng cho thấy một ngôi sao khối lượng lớn có thể đã trải qua biến đổi nội tại mạnh, có lẽ chỉ vài giờ trước khi phát nổ. Các dấu vết hóa học trong tàn dư giúp tái dựng những khoảnh khắc cuối cùng của nó.",
+      "highlight": "Dấu vết hóa học trong tàn dư một ngôi sao cho thấy nó có thể đã biến đổi bên trong vài giờ trước khi phát nổ.",
+      "why": "Bài báo cho thấy dấu vết trong tàn dư sao có thể giúp tái dựng quá trình dẫn tới một vụ nổ sao đã xảy ra từ lâu.",
+      "body": [
+        "Theo ScienceDaily, Kính viễn vọng không gian James Webb của NASA đã phát hiện bằng chứng cho thấy một ngôi sao khối lượng lớn có thể đã trải qua một biến đổi nội tại mạnh mẽ, có lẽ chỉ vài giờ trước khi phát nổ.",
+        "Các dấu vết hóa học ẩn trong tàn dư phân tán của ngôi sao đang giúp các nhà thiên văn học dựng lại những khoảnh khắc cuối cùng của nó, dù vụ nổ đã diễn ra từ hàng thế kỷ trước."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-31T15:38:52.000Z",
+          "title": "NASA’s Webb reveals what happened inside a star just hours before it exploded",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261215010430.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-0b7f93d7",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "PayPal làm lại giao diện Chargehound trong một tuần bằng quy trình nhiều tác nhân AI",
+      "summary": "Theo InfoQ, PayPal đã dùng một quy trình nhiều tác nhân AI được phối hợp để làm lại phần giao diện của Chargehound, công cụ xử lý tranh chấp hoàn tiền thẻ. Công ty ước tính việc viết lại từ đầu có thể mất khoảng 18 tháng, nhưng bản staging hoạt động xong trong một tuần và sản phẩm lên môi trường thật sau ba tháng.",
+      "highlight": "PayPal cho biết bản staging của Chargehound đã hoạt động sau một tuần, so với ước tính 18 tháng viết lại.",
+      "why": "Đây là ví dụ thực tế về việc dùng nhiều tác nhân AI trong phát triển giao diện sản phẩm, với các con số do công ty nêu ra.",
+      "body": [
+        "Theo InfoQ, PayPal đã dùng một quy trình nhiều tác nhân AI được phối hợp để làm lại phần giao diện của Chargehound, sản phẩm xử lý tranh chấp hoàn tiền thẻ (chargeback). Theo bài báo, việc viết lại được ước tính mất khoảng 18 tháng.",
+        "Bài báo cho biết chỉ trong một tuần, nhóm đã có một phiên bản staging hoạt động, và sản phẩm được đưa lên môi trường thực tế sau ba tháng."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-31T17:00:00.000Z",
+          "title": "Rebuilding PayPal's Chargehound in One Week with a Coordinated Multi-Agent Workflow",
+          "url": "https://www.infoq.com/news/2026/12/paypal-multi-agent-workflow/",
+          "whole": false,
+          "author": "Sergio De Simone"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-2249f73a",
+      "topic": "cloud",
+      "mark": "one",
+      "headline": "Symantec phát hiện chiến dịch Mooncrack nhắm vào cổng LiteLLM và máy chủ MCP",
+      "summary": "Theo InfoQ, Symantec báo cáo chiến dịch “Mooncrack” nhắm vào proxy LiteLLM và giao diện công cụ MCP, được ghi nhận trên một honeypot từ một địa chỉ IP. Kẻ tấn công thử dò thông tin đăng nhập và SSRF nhưng báo cáo cho biết không có mã nào được thực thi và không có thông tin nào bị lộ.",
+      "highlight": "Symantec ghi nhận kẻ tấn công thử SSRF vào metadata AWS, nhưng không có mã nào thực thi và không có thông tin nào bị lộ.",
+      "why": "Bài báo nêu các biện pháp cụ thể để bảo vệ proxy AI và máy chủ MCP trước các kiểu tấn công này.",
+      "body": [
+        "Theo InfoQ, Symantec đã công bố về chiến dịch có tên “Mooncrack”, nhắm vào các proxy LiteLLM và giao diện công cụ MCP. Theo báo cáo, chiến dịch được quan sát trên một honeypot duy nhất và đến từ một địa chỉ IP.",
+        "Kẻ tấn công được cho là đã thử dò thông tin đăng nhập hàng loạt, thực hiện SSRF để truy cập metadata của AWS và thử SQL injection. Báo cáo nói không có tải độc hại nào được thực thi và không có thông tin đăng nhập nào bị lộ. Các biện pháp được khuyến nghị gồm gỡ bỏ endpoint quản trị khỏi truy cập công khai, bắt buộc IMDSv2 và hạn chế lưu lượng đi ra (egress)."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-31T07:07:00.000Z",
+          "title": "Symantec Uncovers Mooncrack, a Credential-Stealing Campaign against LiteLLM Gateways and MCP Servers",
+          "url": "https://www.infoq.com/news/2026/12/mooncrack-credential-stealing/",
+          "whole": false,
+          "author": "Olimpiu Pop"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-2bc2192e",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "DBTrail thêm hỗ trợ PostgreSQL, dùng Parquet và DuckDB cho báo cáo",
+      "summary": "Theo InfoQ, DBTrail, công cụ báo cáo cơ sở dữ liệu mã nguồn mở, vừa thêm hỗ trợ PostgreSQL. Công cụ dùng logical replication để giữ một bản sao gần thời gian thực của dữ liệu sản xuất dưới dạng tệp Parquet, truy vấn qua DuckDB.",
+      "highlight": "DBTrail giữ bản sao gần thời gian thực của dữ liệu PostgreSQL dưới dạng Parquet và truy vấn qua DuckDB.",
+      "why": "Bài báo mô tả cách kết hợp replication, Parquet và DuckDB để phục vụ báo cáo trên PostgreSQL.",
+      "body": [
+        "Theo InfoQ, DBTrail, công cụ báo cáo cơ sở dữ liệu mã nguồn mở, vừa bổ sung hỗ trợ PostgreSQL.",
+        "Dùng logical replication, DBTrail duy trì một bản sao gần thời gian thực của dữ liệu sản xuất dưới dạng tệp Parquet, truy vấn bằng DuckDB, và cung cấp một endpoint tương thích PostgreSQL để các công cụ báo cáo kết nối."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-31T19:52:00.000Z",
+          "title": "DBTrail Uses DuckDB and Parquet for PostgreSQL Analytics",
+          "url": "https://www.infoq.com/news/2026/12/dbtrail-postgresql-analytics/",
+          "whole": false,
+          "author": "Renato Losio"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-48e53af4",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Các nhà khoa học giải mã cỗ máy phân tử giúp ký sinh trùng nguy hiểm tồn tại",
+      "summary": "Theo ScienceDaily, các nhà khoa học đã làm sáng tỏ cấu trúc và hoạt động của một cỗ máy phân tử khổng lồ mà ký sinh trùng nguy hiểm phụ thuộc vào để sống, qua đó giải được bí ẩn gần 40 năm. Các đặc điểm riêng của nó có thể giúp phát triển thuốc diệt ký sinh trùng mà ít gây hại cho tế bào người.",
+      "highlight": "Đặc điểm riêng của cỗ máy phân tử này có thể giúp phát triển thuốc diệt ký sinh trùng mà ít gây hại tế bào người.",
+      "why": "Ký sinh trùng nguy hiểm phụ thuộc vào cỗ máy này để tồn tại, nên hiểu nó có thể mở đường cho các loại thuốc mới.",
+      "body": [
+        "Theo ScienceDaily, các nhà khoa học đã làm sáng tỏ cách hoạt động bên trong một cỗ máy phân tử khổng lồ mà các loài ký sinh trùng nguy hiểm cần để sống sót, qua đó giải được một bí ẩn kéo dài gần 40 năm.",
+        "Bài báo cho biết những đặc điểm riêng của cỗ máy này có thể giúp nhà nghiên cứu phát triển thuốc làm vô hiệu hóa ký sinh trùng một cách chọn lọc mà không gây hại cho tế bào người."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-31T06:33:56.000Z",
+          "title": "Scientists solve a 40-year mystery behind the molecular machine that keeps deadly parasites alive",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261212075354.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-cfd3a425",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "Google và Harbor phát hành ATIF v2.0 để ghi lại các lần chạy của tác nhân AI",
+      "summary": "Theo InfoQ, Google và dự án Harbor vừa phát hành ATIF v2.0, một định dạng mở để ghi lại các lần chạy của tác nhân AI. Phiên bản mới bổ sung truyền sự kiện và liên kết lịch sử tác nhân con, nhưng ánh xạ sang OpenTelemetry vẫn chưa hoàn thiện.",
+      "highlight": "ATIF v2.0 bổ sung truyền sự kiện và liên kết lịch sử tác nhân con, nhưng ánh xạ OpenTelemetry vẫn dang dở.",
+      "why": "Định dạng này nhằm chuẩn hóa cách ghi lại các lần chạy của tác nhân AI, và bài báo nêu rõ những phần còn chưa hoàn thiện.",
+      "body": [
+        "Theo InfoQ, Google và dự án Harbor vừa phát hành phiên bản 2.0 của ATIF, một định dạng mở để ghi lại các lần chạy của tác nhân AI.",
+        "Phiên bản mới bổ sung truyền sự kiện chỉ ghi thêm (append-only), chuẩn hóa các lệnh gọi công cụ và liên kết lịch sử của các tác nhân con. Bài báo cho biết việc ánh xạ sang OpenTelemetry vẫn chưa hoàn thiện, và chỉ có ba tác nhân chuyển đổi được trực tiếp sang định dạng này. Harbor dự kiến dùng v2.0 làm mặc định từ ngày 1/4/2027."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-31T15:00:00.000Z",
+          "title": "Google and Harbor Converge on ATIF v2.0 to Record AI Agent Trajectories across Harnesses",
+          "url": "https://www.infoq.com/news/2026/12/google-harbor-atif-v20/",
+          "whole": false,
+          "author": "Hien Luu"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-bcb59f8b",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Phát hiện phân tử DNA hiếm giúp nhận diện “tế bào xác sống” liên quan đến lão hóa",
+      "summary": "Theo ScienceDaily, các nhà khoa học tìm thấy phân tử DNA hiếm có khả năng nhận diện các “tế bào xác sống”, loại tế bào liên quan đến lão hóa và nhiều bệnh. Kết quả được ghi nhận trên tế bào chuột, và có thể mở đường cho các liệu pháp nhắm vào chúng ở người.",
+      "highlight": "Các phân tử DNA hiếm được phát hiện có thể nhận diện “tế bào xác sống” trong tế bào chuột.",
+      "why": "Nếu các liệu pháp nhắm vào tế bào xác sống hoạt động ở người, đây có thể là hướng điều trị mới cho các tình trạng liên quan đến lão hóa và nhiều bệnh.",
+      "body": [
+        "Theo ScienceDaily, các nhà khoa học đã phát hiện những phân tử DNA hiếm có khả năng nhận diện các “tế bào xác sống”, loại tế bào khó nắm bắt và được liên kết với lão hóa cũng như nhiều bệnh.",
+        "Kết quả được ghi nhận trên tế bào chuột. Bài báo cho biết phát hiện này có thể mở đường cho các liệu pháp nhắm chọn lọc vào những tế bào đó ở người. Tiêu đề bài báo cho biết phát hiện bắt nguồn từ một ý tưởng mà một nghiên cứu sinh từng coi là “điên rồ”."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-31T04:05:50.000Z",
+          "title": "A grad student’s “crazy” idea led to a major breakthrough in aging research",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261221080228.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-334762da",
+      "topic": "cloud",
+      "mark": "one",
+      "headline": "Khi nào có thể ngừng dùng một thuật toán ký số? Bài học từ SPIRE",
+      "summary": "Bài viết của CNCF xem xét việc SPIRE 1.17.0 đổi đường cong mặc định từ P-256 sang P-384 và cách chuyển sang chữ ký hậu lượng tử ML-DSA. Tác giả cho rằng thời điểm ngừng dùng một thuật toán phụ thuộc vào số dịch vụ phải phối hợp cập nhật.",
+      "highlight": "Để ngừng dùng một thuật toán ký, cần kiểm tra mọi dịch vụ nhận token đã chấp nhận thuật toán mới, chứ không chỉ bản thân hệ thống phát hành.",
+      "why": "Đây là hướng dẫn thực tế cho các đội vận hành hệ thống xác thực workload và muốn chuyển sang thuật toán hậu lượng tử.",
+      "body": [
+        "Bài viết của CNCF mở đầu bằng một câu hỏi thực tế: khi nào có thể ngừng dùng một thuật toán ký số? Với một thư viện phần mềm, việc khó thường không phải là phát hành bản vá, mà là biết ứng dụng nào đang dùng nó. Tác giả cho rằng khả năng chuyển đổi thuật toán (cryptoagility) có thể đo bằng số bản phát hành cần phối hợp.",
+        "SPIRE là triển khai mã nguồn mở của chuẩn SPIFFE, dùng để cấp danh tính cho các workload. Ngày 21/12, dự án phát hành SPIRE 1.17.0, đổi đường cong elliptic mặc định để ký thông tin xác thực từ P-256 sang P-384. Nếu ứng dụng để cài đặt mặc định, token sau khi xoay khóa có thể được ký bằng ES384 thay vì ES256. Một dịch vụ chỉ chấp nhận ES256 có thể vẫn chạy sau nâng cấp, nhưng sẽ lỗi ở lần đầu nhận token ES384. Bài viết cũng nhắc rằng SPIRE 1.16.1 đã hỗ trợ ML-DSA, một thuật toán chữ ký hậu lượng tử.",
+        "Bài viết kể về một đội dùng SPIRE để cấp khoảng 40 triệu chứng chỉ workload mỗi ngày. Trước đó, đội này triển khai xác thực bằng hai thư viện Go và Java, khiến việc đồng bộ các bản sửa lỗi trở nên khó khăn. Họ chuyển mTLS sang Envoy, nên một bản sửa TLS có thể đưa ra qua bản cập nhật proxy mà không cần từng ứng dụng được xây dựng và triển khai lại.",
+        "Về thời điểm bắt đầu chuyển đổi, tác giả nói rằng cần cộng thời gian nâng cấp hệ thống với số năm thông tin phải được giữ bí mật. Ví dụ giả định về một bệnh viện: nếu quá trình chuyển đổi mất ba năm và kết quả xét nghiệm cần bảo mật trong mười năm, thì việc rút ngắn còn một năm sẽ giảm đáng kể rủi ro. Bài viết phân biệt rủi ro kẻ tấn công ghi lại lưu lượng mã hóa để giải mã sau này, liên quan đến trao đổi khóa, với rủi ro giả mạo thông tin xác thực, liên quan đến chữ ký. Theo bài, NIST IR 8547 dự kiến loại bỏ ECDSA sau 2030 và không cho phép dùng sau 2035; việc chuyển từ P-256 sang P-384 không thay đổi các mốc này.",
+        "Với một đội đang vận hành SPIRE, bài viết khuyến nghị bắt đầu trong môi trường thử nghiệm: giữ nguyên SPIFFE ID và quyền truy cập, rồi cấp chứng thư ký bằng ML-DSA. SPIRE hỗ trợ ML-DSA cho cả X.509-SVID và JWT-SVID, và cần kiểm tra cả hai chữ ký vì chứng thư có thể ký bằng ML-DSA trong khi bắt tay TLS vẫn dùng khóa ECDSA. Một khó khăn thực tế là trong SPIRE 1.17.0, một cài đặt máy chủ duy nhất quyết định thuật toán ký cho token gửi tới mọi bên nhận, trong khi các bên có thể cần lịch chuyển đổi khác nhau.",
+        "Tác giả cho rằng RSA chỉ nên coi là đã ngừng dùng khi không còn dịch vụ nào chấp nhận nó. Để kiểm tra, họ đề xuất gửi cho từng dịch vụ hai token hợp lệ, một ký bằng ML-DSA và một ký bằng RSA, rồi kỳ vọng dịch vụ chỉ chấp nhận token ML-DSA."
+      ],
+      "sources": [
+        {
+          "name": "CNCF",
+          "lang": "en",
+          "time": "2026-12-25T12:30:00.000Z",
+          "title": "When can you retire a signing algorithm?",
+          "url": "https://www.cncf.io/blog/2026/12/25/when-can-you-retire-a-signing-algorithm/",
+          "whole": true,
+          "author": "Andrés Vega and Ryan Hurst, Messier 42 (M42)",
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-75f1be75",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Loài “rắn mù” ở Brazil được xác định là loài mới sau hơn 120 năm bị bỏ qua",
+      "summary": "Theo ScienceDaily, một loài lưỡng cư giống rắn, phần lớn đời sống dưới lòng đất, vừa được xác định là loài mới ở Brazil. Các mẫu vật đã bị phân loại nhầm thành một loài khác từ năm 1902.",
+      "highlight": "Loài lưỡng cư giống rắn ở Brazil đã bị phân loại nhầm từ năm 1902 và nay mới được xác định là loài mới.",
+      "why": "Bài báo cho thấy một loài có thể bị bỏ sót trong nhiều năm vì các mẫu vật bị phân loại nhầm.",
+      "body": [
+        "Theo ScienceDaily, một loài lưỡng cư giống rắn, phần lớn đời sống dưới lòng đất, vừa được xác định là loài mới ở Brazil.",
+        "Các nhà khoa học cho biết loài này đã bị bỏ qua suốt hơn một thế kỷ, khi các mẫu vật được phân loại nhầm thành một loài khác từ ngay năm 1902."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-31T14:48:01.000Z",
+          "title": "This mysterious “blind snake” has been hiding in plain sight for over 120 years",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261216074032.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-7691290c",
+      "topic": "society",
+      "mark": "one",
+      "headline": "Matanzas, Cuba, một ngày sau vụ việc: thành phố yên ắng dưới sự tuần tra",
+      "summary": "Phóng viên Lien Villavicencio Cabrera, đăng trên Periodismo de Barrio và được Global Voices đăng lại, mô tả Matanzas một ngày sau vụ việc mà bài gọi là cuộc tấn công của Mỹ. Thành phố yên ắng, cảnh sát có mặt dày đặc, và cuộc tập hợp do chính quyền tổ chức diễn ra ngắn.",
+      "highlight": "Một ngày sau vụ việc, Matanzas yên ắng dưới sự tuần tra của cảnh sát, còn cuộc tập hợp do chính quyền tổ chức diễn ra ngắn và ít hưởng ứng.",
+      "why": "Bài báo cho thấy cách một thành phố ở Cuba trải qua một biến cố chính trị lớn, qua quan sát của một phóng viên địa phương.",
+      "body": [
+        "Theo bài báo, ngày 29/12/2026, một ngày sau khi bài viết ghi nhận vụ ném bom Cảng Havana hôm 28/12, thành phố Matanzas ở miền bắc Cuba, cách Havana 102 km về phía đông, có vẻ yên ắng. Đường phố vẫn đông xe và người qua lại, và người dân lo về thời tiết xấu hơn là về điều Hoa Kỳ vừa làm. Trước Công viên Liberty, nơi đặt trụ sở chính quyền tỉnh và Đảng Cộng sản, có nhiều xe tuần tra. Cảnh sát và người mặc thường phục nói khẽ và nhìn nghi ngại vào người qua đường.",
+        "Tác giả viết rằng mọi người đều biết chuyện gì đang xảy ra. Nhiều người tin sẽ có can thiệp của Hoa Kỳ nhằm kết thúc chế độ Castro, số khác nghĩ sẽ không có gì thêm ngoài những gì đã xảy ra. Bài báo cũng nói các đoàn diễu hành ở Miami thể hiện niềm vui mà người dân Matanzas không chia sẻ.",
+        "Khoảng 9 giờ sáng, tài khoản Facebook của Bệnh viện Lâm sàng-Phẫu thuật tỉnh Faustino Pérez kêu gọi “người dân Matanzas” tập trung tại Quảng trường La Vigía lúc 1 giờ chiều để phản đối “cuộc tấn công quân sự của Hoa Kỳ vào Cuba”. Một phụ nữ nói sự kiện được tính toán kỹ, và “nếu có chuyện gì, họ sẽ đưa chúng tôi đến nơi trú ẩn”. Người khác hỏi làm sao đến được nơi trú ẩn khi không đủ phương tiện.",
+        "Sự kiện bắt đầu khoảng 2 giờ chiều với cờ giấy, đồng phục xanh lục và các khẩu hiệu như “Cách mạng muôn năm” và “Đả đảo cấm vận”. Theo tác giả, đám đông xem trong im lặng, chỉ một vài nhóm nhỏ hô theo và giơ tay. Sự kiện ngắn; người tham gia ôm nhau, chụp ảnh rồi nhanh chóng rời đi. Chưa đến mười phút sau, một nhóm đàn ông gỡ cờ và quảng trường lại vắng người.",
+        "Bài báo là một “ảnh chụp” tại một thời điểm, theo lời ghi chú của biên tập viên, và chỉ mô tả những gì tác giả thấy trong thành phố vào ngày đó."
+      ],
+      "sources": [
+        {
+          "name": "Global Voices",
+          "lang": "en",
+          "time": "2026-12-31T06:09:33.000Z",
+          "title": "An uneasy calm inside the Cuban city of Matanzas after US attack",
+          "url": "https://globalvoices.org/2026/12/31/an-uneasy-calm-inside-the-cuban-city-of-matanzas-after-us-attack/",
+          "whole": true,
+          "author": "Periodismo de Barrio",
+          "licence": {
+            "name": "CC BY 3.0",
+            "url": "https://creativecommons.org/licenses/by/3.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-b04de117",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "AI thay đổi công việc của kỹ sư phần mềm ra sao, theo InfoQ",
+      "summary": "Theo InfoQ, kỹ sư phần mềm vẫn là người sở hữu phần mềm mà họ tạo ra và đưa vào vận hành khi dùng AI. Trọng tâm công việc chuyển sang xây dựng hệ thống kỹ thuật phần mềm biến ý định thành kết quả một cách đáng tin cậy.",
+      "highlight": "Kỹ sư phần mềm vẫn sở hữu phần mềm mình tạo ra khi dùng AI, và trọng tâm chuyển sang xây dựng hệ thống biến ý định thành kết quả.",
+      "why": "Bài viết nói về vai trò của kỹ sư phần mềm khi làm việc cùng AI, một thay đổi liên quan trực tiếp đến người làm nghề.",
+      "body": [
+        "Theo InfoQ, kỹ sư phần mềm vẫn là người sở hữu phần mềm mà họ tạo ra và đưa vào sử dụng bằng AI. Trọng tâm của họ chuyển sang xây dựng một hệ thống kỹ thuật phần mềm, có thể biến ý định thành kết quả một cách đáng tin cậy.",
+        "Theo bài viết, kỹ sư giỏi nhất trong nhóm là người nhân bội năng lực (force multiplier): họ thay đổi cách làm, giúp người khác làm việc dễ hơn và giúp cả nhóm cùng tạo ra nhiều hơn."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-31T11:53:00.000Z",
+          "title": "How Artificial Intelligence Changes the Work of Software Engineers",
+          "url": "https://www.infoq.com/news/2026/12/AI-work-software-engineer/",
+          "whole": false,
+          "author": "Ben Linders"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-1780409e",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "UNVEIL: phương pháp phát hiện mô hình ngôn ngữ đã bị gỡ cơ chế từ chối",
+      "summary": "Theo bản tóm tắt trên arXiv, nhóm nghiên cứu đề xuất UNVEIL, công cụ hoàn tác các tái tham số hóa để kiểm tra xem mô hình ngôn ngữ có bị gỡ cơ chế từ chối hay không. Theo bản tóm tắt, công cụ phát hiện 97% trong 209 trường hợp bị tấn công mà không báo động nhầm trên 60 bản tinh chỉnh lành tính.",
+      "highlight": "UNVEIL hoàn tác tái tham số hóa để phát hiện mô hình đã bị gỡ cơ chế từ chối, theo bản tóm tắt arXiv.",
+      "why": "Người dùng mô hình mã nguồn mở có thể dùng một mô hình mà cơ chế an toàn đã bị gỡ mà không hay biết; công cụ này nhắm vào đúng rủi ro đó.",
+      "body": [
+        "Theo bản tóm tắt trên arXiv, các mô hình ngôn ngữ mã nguồn mở được huấn luyện để từ chối yêu cầu có hại, nhưng bất kỳ ai tải trọng số về đều có thể gỡ cơ chế này. Một kỹ thuật gọi là abliteration loại bỏ hành vi từ chối bằng cách chiếu một vài hướng ra khỏi trọng số. Mô hình sau đó có thể được đăng lại trên kho công khai như một bản tinh chỉnh thông thường, và người dùng có thể không biết các biện pháp an toàn đã mất.",
+        "Theo bản tóm tắt, các kiểm tra hiện có so sánh mô hình với bản gốc, nhưng bên chỉnh sửa có thể che giấu thay đổi bằng cách tái tham số hóa mà không đổi chức năng. UNVEIL hoàn tác các tái tham số hóa đó và kiểm tra xem nội dung bị bỏ có tập trung ở vài hướng hay không. Bản tóm tắt nêu công cụ phát hiện 97% trong 209 trường hợp bị tấn công, không báo động nhầm trên 60 bản tinh chỉnh lành tính, và vượt phương pháp đối chứng mạnh nhất (74%)."
+      ],
+      "sources": [
+        {
+          "name": "arXiv",
+          "lang": "en",
+          "time": "2026-12-31T05:00:00.000Z",
+          "title": "Unveil: Detecting Disguised Refusal Removal in Language Models",
+          "url": "https://arxiv.org/abs/2612.47488",
+          "whole": false,
+          "author": "Paul Trust"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-01-3a259c02",
+      "topic": "finance",
+      "mark": "one",
+      "headline": "Độ nhạy lãi suất của đường chiết khấu được ngoại suy phụ thuộc vào phương pháp",
+      "summary": "Theo bản tóm tắt trên arXiv, nghiên cứu xét các phương pháp ngoại suy đường chiết khấu dùng cho dòng tiền rất dài hạn của bảo hiểm và quỹ hưu trí. Trên dữ liệu swap euro, giá trị hiện tại của dòng tiền 60 năm chênh tới 15% giữa các phương pháp.",
+      "highlight": "Trên dữ liệu swap euro, giá trị hiện tại của dòng tiền 60 năm có thể chênh tới 15% tùy phương pháp ngoại suy.",
+      "why": "Phương pháp ngoại suy ảnh hưởng lớn đến giá trị dòng tiền dài hạn của bảo hiểm và quỹ hưu trí, theo kết quả được tóm tắt.",
+      "body": [
+        "Bài báo nghiên cứu cách công ty bảo hiểm và quỹ hưu trí định giá dòng tiền phát sinh xa hơn kỳ hạn mà trái phiếu được giao dịch thanh khoản. Để làm việc này, đường chiết khấu phải được ngoại suy. Tác giả mô tả một phương pháp ngoại suy như một quy tắc biến đường cong thị trường thành phần tiếp nối cho mọi kỳ hạn, rồi suy ra các công thức đóng cho độ nhạy bậc một và bậc hai của hệ số chiết khấu trước các cú sốc trên đường cong thị trường.",
+        "Các phương pháp được xét gồm phương pháp cố định một lãi suất kỳ hạn, swap hoặc spot, và phương pháp hội tụ về một mức cố định, như Smith–Wilson và phương pháp LLFR mới của EIOPA. Theo bản tóm tắt, trên dữ liệu swap euro, giá trị hiện tại của dòng tiền đến hạn sau 60 năm chênh tới 15% giữa các phương pháp, và quy định hội tụ làm thời hạn song song (parallel duration) gần như giảm một nửa. Số trái phiếu 20 năm cần để phòng hộ độ nhạy với lãi kỳ hạn ngay dưới điểm ngoại suy thay đổi gấp khoảng năm lần."
+      ],
+      "sources": [
+        {
+          "name": "arXiv",
+          "lang": "en",
+          "time": "2026-12-31T05:00:00.000Z",
+          "title": "Interest-rate sensitivities of extrapolated discount curves",
+          "url": "https://arxiv.org/abs/2612.47514",
+          "whole": false,
+          "author": "Damir Filipovic, Joshua Hayes, Tsunehiro Tsujimoto"
+        }
+      ]
+    }
+  ]
+}
