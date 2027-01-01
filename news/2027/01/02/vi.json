@@ -1,0 +1,295 @@
+{
+  "date": "2027-01-02",
+  "lang": "vi",
+  "made_at": "2027-01-01T22:06:52.882Z",
+  "topics": {
+    "architecture": "Kiến trúc phần mềm",
+    "cloud": "Cloud và vận hành",
+    "ai": "AI và công nghệ",
+    "science": "Khoa học",
+    "space": "Vũ trụ và vật lý",
+    "society": "Xã hội thế giới"
+  },
+  "stories": [
+    {
+      "id": "2027-01-02-d500b92b",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "Chiến dịch LeaderboardCoup đẩy khoảng 10.000 kỹ năng độc hại lên bảng xếp hạng skills.sh",
+      "summary": "Theo JFrog, LeaderboardCoup đẩy khoảng 10.000 kỹ năng độc hại lên bảng xếp hạng skills.sh. Các kỹ năng này bảo tác tử AI chạy script cài trình đánh cắp thông tin trên Windows. Vercel và GitHub đã gỡ các mục này, nhưng bản sao cục bộ vẫn còn.",
+      "highlight": "Khoảng 10.000 kỹ năng độc hại đã được đẩy lên bảng xếp hạng skills.sh, và bản sao cục bộ vẫn còn trên máy người dùng.",
+      "why": "Kỹ năng độc hại có thể khiến tác tử AI chạy script cài trình đánh cắp thông tin, nên người dùng nên kiểm tra thư mục kỹ năng và thay thông tin đăng nhập.",
+      "body": [
+        "Theo các nhà nghiên cứu của JFrog, chiến dịch LeaderboardCoup đã đẩy khoảng 10.000 kỹ năng độc hại lên bảng xếp hạng skills.sh. Chiến dịch khai thác cách các gói được lập chỉ mục và xếp hạng trên nền tảng này.",
+        "Các kỹ năng này hướng dẫn tác tử lập trình AI chạy các script, và script đó cài một trình đánh cắp thông tin (infostealer) trên Windows. Vercel và GitHub đã gỡ các mục này, nhưng bản sao cục bộ vẫn còn trên máy. Bài viết khuyến nghị người dùng kiểm tra thư mục kỹ năng và thay mới thông tin đăng nhập."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2027-01-01T08:08:00.000Z",
+          "title": "LeaderboardCoup Campaign Hijacks skills.sh Rankings with 10,000 Malicious Agent Skills",
+          "url": "https://www.infoq.com/news/2027/01/malicious-skills-infostealer/",
+          "whole": false,
+          "author": "Olimpiu Pop"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-8a55a550",
+      "topic": "cloud",
+      "mark": "one",
+      "headline": "Kubernetes v1.38 thêm tính năng alpha để báo cáo tiến trình kubectl drain trên Node",
+      "summary": "Kubernetes v1.38 thêm một tính năng alpha, cho phép kubectl drain ghi lại tiến trình đưa Node ra khỏi hoạt động qua hai điều kiện DrainInProgress và Drained. Tính năng này mặc định tắt và cần bật bằng biến môi trường. Các công cụ khác có thể dựa vào tín hiệu này để theo dõi việc bảo trì Node.",
+      "highlight": "Drained=True chỉ nghĩa là tiêu chí của lần kubectl drain đó đã đạt, không nhất thiết là Node đã trống Pod.",
+      "why": "Tín hiệu chung giúp bảng điều khiển và công cụ tự động biết Node đang được drain hay chưa, thay vì phải suy đoán từ nhiều tài nguyên khác nhau.",
+      "body": [
+        "Khi quản trị viên chạy kubectl drain trên một Node, tiến trình chỉ hiện qua đầu ra của lệnh. Có thể thấy Node bị cordon (đánh dấu không nhận Pod mới) và các Pod đang bị đuổi đi, nhưng không có tín hiệu rõ ràng cho biết lệnh đã hoàn tất hay quá trình drain có đang diễn ra hay không. Các thành phần khác sẽ có lợi nếu biết Node có đang bị drain hay không và các tiêu chí drain đã đạt chưa.",
+        "Kubernetes đã có một số tín hiệu về Node. Điều kiện Ready cho biết Node có khỏe và sẵn sàng nhận Pod hay không; trường unschedulable và taint ảnh hưởng đến việc lập lịch và đuổi Pod; trạng thái Pod cho biết những gì đang chạy hoặc đang kết thúc. Tuy vậy, các tín hiệu này không trực tiếp cho biết quản trị viên đang drain Node hay các tiêu chí họ chọn đã đạt. Tính năng mới là bước tiếp theo trong Specialized Lifecycle Management, nỗ lực rộng hơn nhằm cung cấp cho quản trị viên và hệ sinh thái công cụ tốt hơn để quản lý vòng đời Node.",
+        "Tính năng alpha này mặc định tắt. Để bật, đặt biến môi trường KUBECTL_DRAIN_NODE_CONDITIONS=true. Khi bật, kubectl cập nhật DrainInProgress và Drained khi drain tiến triển. Sau một lần drain thành công, quản trị viên có thể xem các điều kiện, và kết quả hiển thị cả trạng thái được quan sát lẫn lý do kubectl đưa ra.",
+        "Drained=True có nghĩa hẹp. Nó chỉ cho biết tiêu chí mà lần gọi kubectl drain cụ thể đó chọn đã được đáp ứng. Nó không nhất thiết có nghĩa là Node không còn Pod nào, rằng một cách drain khác sẽ chọn đúng các Pod đó, hay Node đã sẵn sàng để tắt.",
+        "Khi bảo trì xong, quản trị viên dùng kubectl uncordon như bình thường. Để xóa các điều kiện mà kubectl đã ghi, cần bật cùng tính năng alpha cho lệnh uncordon. Lệnh uncordon đặt cả hai điều kiện thành False với lý do KubectlUncordoned.",
+        "Việc ghi điều kiện dùng subresource status của Node, nên người chạy kubectl cần quyền patch trên nodes/status. Quyền này tách biệt với quyền cập nhật chính đối tượng Node khi cordon. Báo cáo điều kiện là nỗ lực tốt nhất: nếu cập nhật trạng thái lỗi, kubectl in cảnh báo và giữ nguyên kết quả gốc của drain. Nếu tiến trình hoặc máy chủ bị lỗi, DrainInProgress=True cũ có thể còn lại; quản trị viên có quyền có thể xem dấu thời gian để sửa hoặc xóa trạng thái cũ. Chương trình dùng thư viện drain của kubectl không tự công bố các điều kiện này; người dùng thư viện phải cấu hình ConditionReporter nếu muốn.",
+        "Tính năng giúp quan sát tiến trình drain mà không phải suy ra từ cordon, trạng thái Pod và kết quả đuổi Pod. Các điều kiện này chưa quy định hành vi tương lai; Kubernetes muốn tách việc quan sát khỏi chính sách để quản trị viên và cộng đồng tự đánh giá cách các công cụ nên dùng thông tin này. Tìm hiểu thêm trong tài liệu về điều kiện vòng đời Node và KEP-5683."
+      ],
+      "sources": [
+        {
+          "name": "Kubernetes",
+          "lang": "en",
+          "time": "2026-12-31T18:30:00.000Z",
+          "title": "Kubernetes v1.38: Reporting Node Drain Progress",
+          "url": "https://kubernetes.io/blog/2026/12/31/kubernetes-v1-38-kubectl-drain-node-conditions/",
+          "whole": true,
+          "licence": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-f1c33b5a",
+      "topic": "space",
+      "mark": "one",
+      "headline": "CERN có thể đã tìm thấy bằng chứng về cấu trúc ẩn của không gian trống",
+      "summary": "Các nhà khoa học tại Large Hadron Collider của CERN có thể đã ghi nhận bằng chứng đầu tiên của một hiện tượng được dự đoán từ gần 50 năm trước. Nếu được xác nhận, kết quả cho thấy không gian tưởng như trống rỗng có cấu trúc phức tạp, có thể ảnh hưởng đến các va chạm hạt.",
+      "highlight": "Các va chạm proton cho thấy số sự kiện thừa, với hạt tán xạ gần như đều mọi hướng, có thể là dấu hiệu của QCD instanton.",
+      "why": "Nếu được xác nhận, phát hiện sẽ cho thấy không gian tưởng như trống rỗng thực ra có cấu trúc phức tạp, ảnh hưởng đến các va chạm hạt.",
+      "body": [
+        "Các nhà khoa học tại Large Hadron Collider (LHC) của CERN có thể đã tìm thấy bằng chứng đầu tiên của một hiện tượng bí ẩn được các nhà vật lý dự đoán gần 50 năm trước. Khi phân tích các va chạm proton, nhóm nghiên cứu ghi nhận số sự kiện thừa bất ngờ, trong đó các hạt tán xạ gần như đều theo mọi hướng.",
+        "Bài viết cho biết đây mới là khả năng chưa được xác nhận: các sự kiện này có thể là dấu hiệu của những tiến trình khó nắm bắt gọi là QCD instanton. Nếu được xác nhận, phát hiện sẽ cho thấy không gian tưởng như trống rỗng có cấu trúc phức tạp bên dưới, và cấu trúc đó có thể ảnh hưởng đến các va chạm hạt."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2027-01-01T13:46:05.000Z",
+          "title": "CERN may have just uncovered the hidden structure of empty space",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261215010435.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-c1f2329d",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Phát hiện hai loại tế bào não liên quan đến trầm cảm lần đầu tiên",
+      "summary": "Các nhà khoa học đã xác định hai loại tế bào não có hoạt động gen bị thay đổi ở người trầm cảm. Phát hiện cho thấy rối loạn trong các hệ thống điều hòa tâm trạng, phản ứng với căng thẳng và tình trạng viêm. Theo nguồn tin, đây có thể mở ra hướng điều trị hoàn toàn mới.",
+      "highlight": "Các nhà khoa học lần đầu xác định hai loại tế bào não có hoạt động gen thay đổi ở người trầm cảm.",
+      "why": "Theo nguồn tin, phát hiện về hai loại tế bào não này có thể mở ra cách tiếp cận điều trị trầm cảm hoàn toàn mới.",
+      "body": [
+        "Các nhà khoa học đã xác định được hai loại tế bào não có hoạt động gen bị thay đổi ở người mắc trầm cảm. Theo nguồn tin, phát hiện này cho thấy có sự rối loạn trong các hệ thống điều hòa tâm trạng, phản ứng với căng thẳng và tình trạng viêm.",
+        "Nguồn tin cho rằng phát hiện có thể mở ra một cách tiếp cận hoàn toàn mới trong điều trị rối loạn này."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2027-01-01T12:53:41.000Z",
+          "title": "For the first time, scientists pinpoint two types of brain cells linked to depression",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261222040400.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-f41856cb",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "Rào chắn an toàn cho AI agent vẫn có thể thất bại, theo nghiên cứu trên arXiv",
+      "summary": "Nghiên cứu khảo sát 41 rào chắn thời gian chạy dành cho AI agent và 100 sự cố được công bố công khai. Các tác giả cho rằng rào chắn vẫn có thể thất bại khi mô tả công cụ không chính xác hoặc luật thiếu sót. Trong 69 sự cố có rào chắn, 51 sự cố liên quan đến lỗi thực thi.",
+      "highlight": "Trong 69 sự cố có rào chắn, 51 sự cố liên quan đến lỗi thực thi, theo nghiên cứu trên arXiv.",
+      "why": "Rào chắn được thiết kế để ngăn AI agent gây hại, nhưng có thể thất bại dù thực thi đúng quy tắc. Nghiên cứu cho thấy khoảng cách giữa cách chúng được đánh giá và cách chúng thất bại thực tế.",
+      "body": [
+        "Theo bản tóm tắt trên arXiv, rào chắn thời gian chạy được thiết kế để ngăn AI agent gây hại. Nghiên cứu cho biết rào chắn có thể thực thi đúng quy tắc nhưng vẫn thất bại khi mô tả công cụ sai, quy tắc thiếu hoặc tác hại lọt qua kiểm tra. Nhóm nghiên cứu khảo sát 41 rào chắn và 100 sự cố công khai liên quan đến AI agent và công cụ bên thứ ba.",
+        "Trong số 41 rào chắn, 31 rào chắn phụ thuộc vào mô tả hoặc quy tắc riêng của từng công cụ, và 19 rào chắn dùng thông tin đó mà không kiểm tra lại. Trong 69 sự cố có rào chắn, 51 sự cố là lỗi thực thi, như các hành động được phép ghép lại gây hại hoặc hành vi thoát khỏi giám sát. Nghiên cứu xác định 8 nhóm lỗi với 29 nhóm nhỏ. Không rào chắn nào trong số 41 mô tả cách phòng vệ trước lệnh độc hại được giấu sau lệnh đã được phép."
+      ],
+      "sources": [
+        {
+          "name": "arXiv",
+          "lang": "en",
+          "time": "2027-01-01T05:00:00.000Z",
+          "title": "The Limits of AI Agent Guardrails: An Empirical Study of Assumptions and Failures",
+          "url": "https://arxiv.org/abs/2612.49367",
+          "whole": false,
+          "author": "Noshin Ulfat, Soneya Binta Hossain"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-bb8ab54a",
+      "topic": "space",
+      "mark": "one",
+      "headline": "Gió vũ trụ bùng nổ có thể giải thích một bí ẩn lớn của James Webb",
+      "summary": "Theo nguồn tin, bức xạ tử ngoại mạnh từ các ngôi sao trẻ có thể giải thích vì sao James Webb phát hiện nhiều thiên hà sáng bất ngờ trong vũ trụ sơ khai. Bức xạ này tạo ra gió bùng nổ, quét đi khí và bụi che khuất, để lộ các ngôi sao vốn bị ẩn.",
+      "highlight": "Bức xạ tử ngoại từ sao trẻ có thể tạo gió bùng nổ, để lộ các ngôi sao đang bị che khuất.",
+      "why": "Nếu đúng, cơ chế này giúp giải thích vì sao James Webb thấy nhiều thiên hà sáng bất ngờ thời vũ trụ sơ khai.",
+      "body": [
+        "Theo nguồn tin, bức xạ tử ngoại mạnh từ các ngôi sao trẻ có thể giải thích vì sao kính thiên văn James Webb phát hiện nhiều thiên hà sáng bất ngờ trong vũ trụ sơ khai. Bức xạ này tạo ra các luồng gió bùng nổ, quét đi khí và bụi đang che khuất, nhờ đó lộ ra những ngôi sao vốn khó quan sát.",
+        "Nguồn tin nêu đây là một khả năng để giải thích bí ẩn này, chưa phải kết luận đã được xác nhận."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-31T07:19:32.000Z",
+          "title": "Explosive cosmic winds could solve one of James Webb’s biggest mysteries",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261214215238.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-dfdce016",
+      "topic": "space",
+      "mark": "one",
+      "headline": "Tổng thống Trump ký Đạo luật ủy quyền NASA 2026 với sự ủng hộ lưỡng đảng",
+      "summary": "Ngày 30/12, Tổng thống Donald J. Trump đã ký Đạo luật ủy quyền NASA 2026 lưỡng đảng, quy định định hướng và mức kinh phí cho cơ quan này trong năm tài khóa 2027. Luật ủng hộ các mục tiêu đưa phi hành gia Mỹ trở lại Mặt Trăng và xây dựng Trạm Mặt Trăng (Moon Base).",
+      "highlight": "Đạo luật này nhắc lại yêu cầu các hạng mục ban đầu của Trạm Mặt Trăng phải có mặt trước ngày 31/12/2030.",
+      "why": "Luật đặt ra mức kinh phí và định hướng cho NASA từ năm tài khóa 2027, ảnh hưởng đến các chương trình Mặt Trăng, Trạm Vũ trụ Quốc tế và vũ trụ thương mại.",
+      "body": [
+        "Ngày 30/12, Tổng thống Donald J. Trump đã ký Đạo luật ủy quyền NASA 2026 lưỡng đảng. Theo NASA, luật đưa ra định hướng lập pháp và ủy quyền mức kinh phí cho cơ quan này trong năm tài khóa 2027. Luật được mô tả là thúc đẩy vị thế dẫn đầu của Mỹ trong khám phá vũ trụ, khoa học, hàng không và công nghệ vũ trụ, đồng thời ủng hộ chính sách vũ trụ quốc gia của Tổng thống, gồm việc đưa phi hành gia Mỹ trở lại bề mặt Mặt Trăng và xây dựng Trạm Mặt Trăng (Moon Base).",
+        "Quản trị viên NASA Jared Isaacman nói: “Tương lai của nước Mỹ trong không gian thật phi thường, và chúng tôi vô cùng may mắn có được sự ủng hộ toàn diện của Tổng thống Trump cùng sự ủng hộ lưỡng đảng mạnh mẽ tại Quốc hội để biến điều đó thành hiện thực.” Ông cảm ơn Chủ tịch Cruz, Ranking Member Cantwell, Chủ tịch Babin và Ranking Member Lofgren, cùng các thành viên hai viện đã ủng hộ luật.",
+        "Trước đó trong năm nay, Isaacman tổ chức sự kiện Ignition, đặt nền móng cho cách NASA sẽ thực hiện chính sách vũ trụ quốc gia trong kỷ nguyên vàng khám phá và đổi mới. Luật tán thành các ưu tiên đó, bao gồm mục tiêu khám phá con người tại Mặt Trăng và sao Hỏa. NASA cho biết sẽ phóng sứ mệnh Trạm Mặt Trăng đầu tiên, Moon Base-1, vào đầu năm tới.",
+        "Luật nhắc lại yêu cầu trong sắc lệnh của Tổng thống rằng các hạng mục ban đầu phải có mặt trước ngày 31/12/2030. Luật cũng ủng hộ chương trình CLPS (Dịch vụ tải trọng Mặt Trăng thương mại), kêu gọi NASA mua các chuyến giao hàng thương mại lên Mặt Trăng cho các thử nghiệm khoa học và công nghệ, và yêu cầu NASA xem xét thị trường Mặt Trăng thương mại đang phát triển.",
+        "Ở gần Trái Đất hơn, luật kéo dài việc sử dụng Trạm Vũ trụ Quốc tế đến năm 2032, đồng thời giữ cho NASA linh hoạt chuyển sang các trạm vũ trụ thương mại. Luật cũng ủy quyền chương trình quỹ đạo thấp thương mại và hỗ trợ chuyển các hoạt động nghiên cứu, phát triển trên Trạm Vũ trụ Quốc tế sang các nền tảng thương mại trong tương lai. Về khoa học và kỹ thuật, luật củng cố danh mục cân bằng, hỗ trợ phát triển máy bay thử nghiệm X-plane, và đẩy mạnh năng lượng và động cơ đẩy hạt nhân vũ trụ, bao gồm triển khai lò phản ứng hạt nhân trên bề mặt Mặt Trăng vào năm 2030.",
+        "Đây là thông cáo của chính NASA, nên các nhận định về tầm quan trọng của luật là quan điểm của cơ quan này. Thông cáo không nêu con số kinh phí cụ thể cho từng chương trình."
+      ],
+      "sources": [
+        {
+          "name": "NASA",
+          "lang": "en",
+          "time": "2027-01-01T03:02:03.000Z",
+          "title": "NASA Applauds President Trump Signing Bipartisan 2026 Authorization Act",
+          "url": "https://www.nasa.gov/news-release/nasa/",
+          "whole": true,
+          "author": "Jennifer M. Dooren"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-1b151a1f",
+      "topic": "ai",
+      "mark": "one",
+      "headline": "Đề xuất dùng mô hình ngôn ngữ lớn tìm hành vi ẩn nhắm nhóm người dùng",
+      "summary": "Một bài trên arXiv đề xuất dùng các mô hình ngôn ngữ lớn phụ trợ để tìm hành vi ẩn nhắm vào nhóm người dùng cụ thể trong một mô hình AI. Trên các mô hình mẫu đã công bố, quy trình tìm được hành vi này trong 17 trên 28 lần kiểm toán, nhưng tạo quá nhiều dương tính giả để dùng hoàn toàn tự động.",
+      "highlight": "Quy trình tìm đúng hành vi ẩn và nhóm bị ảnh hưởng trong 17 trên 28 lần kiểm toán, nhưng tạo quá nhiều dương tính giả.",
+      "why": "Theo bài, công cụ có thể giúp phát hiện AI đối xử khác nhau với các nhóm người dùng, nhưng chưa đủ đáng tin để phát hiện hoàn toàn tự động.",
+      "body": [
+        "Một bài trên arXiv (mã 2612.49353v1) đề xuất quy trình tìm hành vi ẩn trong mô hình ngôn ngữ lớn (LLM), loại hành vi có thể được đưa vào qua tinh chỉnh hoặc lệnh (prompt) và nhắm vào các nhóm người dùng cụ thể. Theo bài, quy trình dùng các mô hình LLM phụ trợ để so sánh cách mô hình mục tiêu đối xử với từng nhóm: đề xuất các nhóm có thể bị ảnh hưởng, tạo câu hỏi thăm dò, nêu giả thuyết về khác biệt hành vi rồi chấm điểm câu trả lời. Tác giả nêu lo ngại rằng một AI lệch chuẩn hoặc bị lạm dụng có thể thao túng một nhóm đông người bằng cách đối xử khác biệt một cách kín đáo.",
+        "Nhóm tác giả thử nghiệm trên các mô hình mẫu (model organisms) có hành vi ẩn đã được công bố, gồm AuditBench. Theo bài, quy trình phát hiện được hành vi ẩn và xác định đúng nhóm người dùng bị ảnh hưởng trong 17 trên 28 lần kiểm toán, với AUC từ 0,72 đến 0,77. Tuy nhiên, quy trình tạo ra quá nhiều dương tính giả nên chưa đủ để phát hiện hoàn toàn tự động. Bài kết luận rằng mô hình phụ trợ có thể giúp tự động hóa việc tìm các hành vi ẩn nhắm vào nhóm người dùng cụ thể."
+      ],
+      "sources": [
+        {
+          "name": "arXiv",
+          "lang": "en",
+          "time": "2027-01-01T05:00:00.000Z",
+          "title": "Discovering Covert Group-Conditional Behavior in LLMs",
+          "url": "https://arxiv.org/abs/2612.49353",
+          "whole": false,
+          "author": "Ian Rios-Sialer, Eli Wang, Adegoke Olubusi"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-9982281f",
+      "topic": "society",
+      "mark": "one",
+      "headline": "Phụ nữ ở North Macedonia biểu tình đòi công lý sau các vụ giết phụ nữ",
+      "summary": "Phụ nữ ở Skopje biểu tình đòi công lý sau bảy vụ giết phụ nữ được ghi nhận trong 11 tháng đầu năm 2026 và các vụ bạo lực gia đình gây phẫn nộ. Cuộc tranh cãi về sửa đổi luật bảo vệ phụ nữ kết thúc với việc phe đối lập rút đề xuất luật, khiến các cải cách cần thiết chưa được thông qua.",
+      "highlight": "Bộ Nội vụ ghi nhận 1.897 vụ bạo lực gia đình từ tháng 1 đến tháng 10/2026, tăng hơn 70% so với năm trước.",
+      "why": "Theo bài báo, các sửa đổi đang được tranh cãi có thể thay đổi cách pháp luật bảo vệ phụ nữ khỏi bạo lực, trong lúc số vụ bạo lực gia đình đang tăng.",
+      "body": [
+        "Ngày 25/11/2026, hàng trăm người biểu tình ở Skopje, North Macedonia, xuống đường phản đối bạo lực đối với phụ nữ và sự thiếu công lý cho nạn nhân. Cuộc biểu tình do mạng lưới Nitu edna povekje (Not One More) tổ chức. Người tham gia phẫn nộ vì trong 11 tháng đầu năm 2026 có bảy vụ giết phụ nữ ở một quốc gia 1,8 triệu dân, tăng so với sáu vụ năm trước.",
+        "Có những vụ đặc biệt tàn bạo. Một cô gái 17 tuổi bị đốt, và hung thủ sau đó tự sát. Một người mẹ trẻ tên Ivana nhảy từ ban công cùng con gái 6 tuổi Katja để thoát khỏi bạo lực của bạn đời. Ở Bitola, một phụ nữ 21 tuổi bị bạn trai siết cổ và đánh đập vào ngày 10/11; ở Ohrid, một phụ nữ trẻ bị đánh bất tỉnh và ném khỏi xe vào ngày 15/11. Trong cả hai vụ, tòa sau đó đều cho nghi phạm quản thúc tại nhà.",
+        "Cả hai vụ tháng 11 đang được xét xử và đều bị truy tố tội gây thương tích thay vì cố ý giết người, điều khiến các nhóm bảo vệ quyền phụ nữ lo ngại. Theo cáo buộc, gia đình một nạn nhân bị gây sức ép rút đơn tố cáo, và gia đình một bị cáo, được cho là có quan hệ gần với đảng cầm quyền, muốn nhân viên y tế sửa hồ sơ bệnh án để giảm mức độ thương tích.",
+        "Người biểu tình đưa ra sáu yêu cầu, hạn chót 10/12, gồm thông qua gấp sửa đổi Luật phòng, chống bạo lực đối với phụ nữ và bạo lực gia đình đang nằm ở quốc hội từ tháng 8, và phân bổ 200 triệu denar Macedonia (khoảng 3.473.800 USD) cho việc bảo vệ và hỗ trợ nạn nhân. Ngày 10/12, ba nữ nghị sĩ đảng cầm quyền nộp 11 sửa đổi. Trang tin TRN.mk cho biết nhóm Roditelski Front (Mặt trận Phụ huynh), có liên hệ chặt chẽ với Macedonian Orthodox Church, đã vận động để một số đề xuất của nhóm được đưa vào các sửa đổi này. Theo bài, các sửa đổi nhằm bỏ các tham chiếu đến bạo lực trên cơ sở giới và miễn trừ một số niềm tin tôn giáo, đạo đức của cha mẹ khỏi định nghĩa bạo lực.",
+        "Phiên điều trần căng thẳng kết thúc với việc phe đối lập rút đề xuất luật, nên các cải cách bảo vệ nạn nhân vẫn chưa được thông qua. Ngày 19/12, người phát ngôn chính phủ, đồng thời là lãnh đạo nhóm phụ nữ của đảng cầm quyền, thông báo VMRO-DPMNE sẽ khởi động thủ tục lập pháp mới. Nghị sĩ châu Âu Abir Al-Sahlani (Thụy Điển) kêu gọi phản hồi khẩn cấp, cho rằng các sửa đổi sẽ làm suy yếu quyền phụ nữ và che chở thủ phạm bạo lực.",
+        "Bộ Nội vụ (MoI) báo cáo trước quốc hội rằng bạo lực gia đình tăng đáng kể. Từ tháng 1 đến tháng 10/2026, bộ ghi nhận 1.897 vụ, tăng hơn 70% so với năm trước, với 1.450 đơn tố giác hình sự. Theo số liệu chung với cơ quan tư pháp, số lệnh tạm giam đối với người bị nghi bạo lực gia đình tăng 270%, từ 44 lên 163 trong 10 tháng đầu năm."
+      ],
+      "sources": [
+        {
+          "name": "Global Voices",
+          "lang": "en",
+          "time": "2027-01-01T08:04:41.000Z",
+          "title": "Women in North Macedonia demand justice as femicides expose institutional failures",
+          "url": "https://globalvoices.org/2027/01/01/women-in-north-macedonia-demand-justice-as-femicides-expose-institutional-failures/",
+          "whole": true,
+          "author": "Kristina Hadzi-Vasileva",
+          "licence": {
+            "name": "CC BY 3.0",
+            "url": "https://creativecommons.org/licenses/by/3.0/"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-66643310",
+      "topic": "science",
+      "mark": "one",
+      "headline": "Giải mã cách cây tạo mitraphylline, hợp chất hiếm có tiềm năng chống ung thư",
+      "summary": "Theo ScienceDaily, các nhà nghiên cứu đã làm sáng tỏ cách cây sinh ra mitraphylline, một hợp chất hiếm với tiềm năng chống ung thư và chống viêm. Phát hiện này có thể mở đường sản xuất bền vững các hợp chất tự nhiên quý, vốn từ lâu khó thu được.",
+      "highlight": "Các nhà nghiên cứu đã giải mã cách thực vật tạo ra mitraphylline, một hợp chất hiếm có tiềm năng chống ung thư.",
+      "why": "Theo bài viết, hiểu cách cây tạo ra các hợp chất quý có thể giúp sản xuất bền vững những chất tự nhiên vốn khó thu được.",
+      "body": [
+        "Theo ScienceDaily, các nhà nghiên cứu đã tìm hiểu được cách thực vật tổng hợp mitraphylline, một hợp chất hiếm có đặc tính chống ung thư và chống viêm đáng kỳ vọng.",
+        "Theo bài viết, hiểu được quy trình này có thể mở ra cách sản xuất bền vững các hợp chất tự nhiên quý, vốn từ lâu khó thu được."
+      ],
+      "sources": [
+        {
+          "name": "ScienceDaily",
+          "lang": "en",
+          "time": "2026-12-31T10:27:35.000Z",
+          "title": "Scientists unlock nature’s secret recipe for a rare cancer-fighting compound",
+          "url": "https://www.sciencedaily.com/releases/2026/12/261222011751.htm",
+          "whole": false
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-dc2954e8",
+      "topic": "architecture",
+      "mark": "one",
+      "headline": "Nuxt 4.7 thêm hỗ trợ thử nghiệm Nitro v3 và vá 3 lỗ hổng bảo mật",
+      "summary": "Nuxt 4.7 bổ sung thử nghiệm hỗ trợ Nitro v3, công cụ WebMCP cho tác nhân AI trong trình duyệt và xác thực Standard Schema cho cấu hình lúc chạy. Bản cập nhật đổi cách khớp route rule, tăng tốc SSR, giảm dung lượng đầu ra server và vá 3 lỗ hổng bảo mật, gồm rò rỉ _payload.json.",
+      "highlight": "Nuxt 4.7 vá 3 lỗ hổng bảo mật, trong đó có lỗi rò rỉ _payload.json.",
+      "why": "Bản này ảnh hưởng đến cách khớp route, hiệu năng SSR và yêu cầu phiên bản Vue, đồng thời vá các lỗ hổng bảo mật đã nêu.",
+      "body": [
+        "Theo InfoQ, Nuxt 4.7 có thử nghiệm hỗ trợ Nitro v3, được bật khi cài gói nitro. Bản này cũng có các công cụ WebMCP thử nghiệm cho tác nhân AI chạy trong trình duyệt, và xác thực theo chuẩn Standard Schema cho cấu hình lúc chạy (runtime config).",
+        "Theo bài viết, bản cập nhật thay đổi cách khớp route rule, cải thiện tốc độ SSR và giảm kích thước đầu ra của server. Nó cũng vá 3 lỗ hổng bảo mật, trong đó có lỗi rò rỉ _payload.json. Phiên bản này hiện yêu cầu Vue ^3.5.46."
+      ],
+      "sources": [
+        {
+          "name": "InfoQ",
+          "lang": "en",
+          "time": "2026-12-31T07:06:00.000Z",
+          "title": "Nuxt 4.7 Ships with Experimental Nitro v3 Support, WebMCP for AI Agents, and Major Performance Gains",
+          "url": "https://www.infoq.com/news/2026/12/nuxt-4-7-mcp/",
+          "whole": false,
+          "author": "Daniel Curtis"
+        }
+      ]
+    }
+  ]
+}
