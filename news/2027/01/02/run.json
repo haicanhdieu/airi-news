@@ -1,0 +1,31 @@
+{
+  "date": "2027-01-02",
+  "languages": {
+    "vi": {
+      "stories": 11,
+      "rewritten": 3,
+      "dropped": [
+        {
+          "id": "2027-01-02-aa7f147b",
+          "title": "Article: Building a Self-Service Performance Testing Platform",
+          "why": [
+            "In the summary, remove the claim that the jump to over 200 automated runs was due to stabilizing environments and automating work, since the source only lists what the team did and gives no cause."
+          ]
+        }
+      ]
+    }
+  },
+  "made_at": "2027-01-01T22:06:52.882Z",
+  "sources_read": 23,
+  "sources_failed": [],
+  "considered": 62,
+  "chosen": 12,
+  "ai": {
+    "calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "by": [
+      "local agent"
+    ]
+  }
+}
